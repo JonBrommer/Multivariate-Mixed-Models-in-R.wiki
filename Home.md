@@ -19,15 +19,15 @@ The analyst's main interest when implementing multivariate mixed models is to in
 
 Suppose we have measured traits _z1_ and _z2_ on a number of subjects _i_ (_i_ = 1,2, .., _n_) two times per subject during two trials _t_ (_t_ = 1,2). We now assume each subject has a subject-specific value _s_ for traits 1 and 2, but also a residual (error) value each time the trait is measured on a subject, such that
 
-_z1_(i,t) = _s1_(i) + _e1_(i,t)
+_z1_(i,t) = _s1_(i) + _e1_(i,t)    
 _z2_(i,t) = _s2_(i) + _e2_(i,t)
 
 The variance-covariance matrix for _z_1 and _z_2 can now be partitioned. To see this, we can write V for variance and C for covariance 
 
-V(_z1_) = V(_s1_) + V(_e1_)
+V(_z1_) = V(_s1_) + V(_e1_)   
 V(_z2_) = V(_s2_) + V(_e2_)
 
-C(_z1_,_z2_) = C(_s1_,_s2_) + C(_s1_,_e2_) + C(_e1_,_e2_) + C(_s2_,_e1_)
+C(_z1_,_z2_) = C(_s1_,_s2_) + C(_s1_,_e2_) + C(_e1_,_e2_) + C(_s2_,_e1_)  
              = C(_s1_,_s2_) + 0 + C(_e1_,_e2_) + 0
 
 where C(_s1_,_e2_) and C(_s2_,_e1_) are zero because the residual error for one trait does not covary with the subject-specific value of another trait
