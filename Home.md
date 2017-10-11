@@ -45,10 +45,11 @@ The above clarifies that covariances on the level of the traits measured, C(_z1_
 
 ![different levels](https://www.utu.fi/en/units/sci/units/biology/research/projects/verg/PublishingImages/figureWikiCorrDifferentLEvels.png)
 
-Multivariate mixed models are a great tool for partitioning covariances across various levels.
+
 
 ## Multivariate mixed model examples
 
+Multivariate mixed models are a great tool for partitioning covariances across various levels and hence for addressing phenomena like the one illustrated in the example above.  
 In the article, we explain why multivariate mixed model analyses are relevant in ecology and evolution. Two major points we make in the article are that:   
 - Multivariate mixed models can be used to study different **organisational levels** in ecology and evolution: 
 1. genomic (co)variation
