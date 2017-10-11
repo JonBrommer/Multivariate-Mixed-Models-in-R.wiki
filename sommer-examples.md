@@ -1,9 +1,11 @@
-# sommer
-
-Reference:
+Reference for package sommer:
 
 ## getting started
 
-[download MMM_datafile](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/data/MMM_wiki_data.RData)
+1) download and save the RData file to your working directory
 
+[download MMM_wiki_data.Rdata](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/data/MMM_wiki_data.RData)
 
+2) Install the package "sommer"
+
+ 
