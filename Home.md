@@ -1,6 +1,10 @@
 # Welcome to the Multivariate Mixed Models in R wiki!
 
-This wiki is associated with the article "Multivariate mixed models: making inference and implementation in R" by Jon E. Brommer, Barbara Class and Giovanny E. Covarrubias-Pazaran
+This wiki is associated with the article   
+"Multivariate mixed models: making inference and implementation in R"   
+by    
+Jon E. Brommer, Barbara Class and Giovanny E. Covarrubias-Pazaran  
+Our objective is to stimulate the uptake of multivariate mixed models
 
 ## What are multivariate mixed models?
 
@@ -60,6 +64,17 @@ All in one model!
 1. Assesment of goodness of fit
  
 In this wiki, we collect working examples for all R packages allowing to make inferences using multivariate mixed models as described above which we are aware of. Examples are provided for each package for analyses on each **organisational level** as well as for each **demand level** the package is (to our knowledge) capable of conducting.
+
+## R packages
+
+Packages we found are
+
+MCMCglmm (Bayesian: Markov-Chain Monte Carlo)
+brms (Bayesian: Hamiltonian Monte Carlo)
+sommer (frequentist: various likelihood solvers)
+breedR (frequentist: various likelihood solvers)
+
+In the article, we provide a broad overview and comparison between these packages. On this wiki, we collect the example scripts. The different packages all have their strengths. Open-source software means free choice for analysts! 
 
 ## Feedback
 
