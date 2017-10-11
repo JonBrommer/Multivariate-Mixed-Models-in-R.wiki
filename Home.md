@@ -69,10 +69,10 @@ In this wiki, we collect working examples for all R packages allowing to make in
 
 Packages we found are
 
-MCMCglmm (Bayesian: Markov-Chain Monte Carlo)
-brms (Bayesian: Hamiltonian Monte Carlo)
-sommer (frequentist: various likelihood solvers)
-breedR (frequentist: various likelihood solvers)
+MCMCglmm (Bayesian: Markov-Chain Monte Carlo)  
+brms (Bayesian: Hamiltonian Monte Carlo)  
+sommer (frequentist: various likelihood solvers)  
+breedR (frequentist: various likelihood solvers)  
 
 In the article, we provide a broad overview and comparison between these packages. On this wiki, we collect the example scripts. The different packages all have their strengths. Open-source software means free choice for analysts! 
 
