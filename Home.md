@@ -22,7 +22,7 @@ Suppose we have measured traits _z1_ and _z2_ on a number of subjects _i_ (_i_ =
 _z1_(i,t) = _s1_(i) + _e1_(i,t)    
 _z2_(i,t) = _s2_(i) + _e2_(i,t)
 
-The variance-covariance matrix for _z_1 and _z_2 can now be partitioned. To see this, we can write V for variance and C for covariance 
+The variance-covariance matrix for _z1_ and _z2_ can now be partitioned. To see this, we can write V for variance and C for covariance 
 
 V(_z1_) = V(_s1_) + V(_e1_)   
 V(_z2_) = V(_s2_) + V(_e2_)
@@ -30,7 +30,7 @@ V(_z2_) = V(_s2_) + V(_e2_)
 C(_z1_,_z2_) = C(_s1_,_s2_) + C(_s1_,_e2_) + C(_e1_,_e2_) + C(_s2_,_e1_)  
              = C(_s1_,_s2_) + 0 + C(_e1_,_e2_) + 0
 
-where C(_s1_,_e2_) and C(_s2_,_e1_) are zero because the residual error for one trait does not covary with the subject-specific value of another trait
+where C(_s1_,_e2_) and C(_s2_,_e1_) are zero because the residual error for one trait does not covary with the subject-specific value of another trait.
 
 The above thus assumes that values for _s_ and the values for _e_ are drawn from two multivariate (in this case bivariate) normal distributions, each having a covariance matrix specific to either _s_ or _e_.
 
