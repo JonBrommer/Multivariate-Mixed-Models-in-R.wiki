@@ -74,7 +74,8 @@ brms (Bayesian: Hamiltonian Monte Carlo)
 sommer (frequentist: various likelihood solvers)  
 breedR (frequentist: various likelihood solvers)  
 
-In the article, we provide a broad overview and comparison between these packages. On this wiki, we collect the example scripts. The different packages all have their strengths. Open-source software means free choice for analysts! 
+In the article, we provide a broad overview and comparison between these packages. On this wiki, we collect the example scripts on different pages. The different packages all have their strengths.  
+Open-source software means free choice for analysts to fit individual needs! 
 
 ## Feedback
 
