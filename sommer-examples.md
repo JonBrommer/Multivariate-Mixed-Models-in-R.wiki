@@ -10,7 +10,8 @@ Reference for package sommer:
 
 3) Start your script with
 
-`require(sommer)  
- load("MMM_wiki_data.RData")`
+`    require(sommer)`    
+`     load("MMM_wiki_data.RData")`
+
 
  
