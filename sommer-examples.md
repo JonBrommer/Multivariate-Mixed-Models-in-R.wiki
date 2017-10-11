@@ -1,6 +1,6 @@
 Reference for package sommer:
 
-## getting started
+## before getting started
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
@@ -15,6 +15,7 @@ require(sommer)
 load("MMM_wiki_data.RData")
 ```
 
+# Example scripts for analyses on different organisational levels
 
 [organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-1)
 
