@@ -42,4 +42,23 @@ The above clarifies that covariances on the level of the traits measured, C(_z1_
 
 Multivariate mixed models are a great tool for partitioning covariances across various levels.
 
-In the article, we provide more details and explain why such analyses are relevant in ecology and evolution 
+## Multivariate mixed model examples
+
+In the article, we explain why multivariate mixed model analyses are relevant in ecology and evolution. Two major points we make in the article are that 
+1. Multivariate mixed models can be used to study different organisational levels in ecology and evolution: 
+2. genomic (co)variation
+2. quantitative genetic (co)variation
+2. between-individual (co)variation
+2. phylogenetic (co)variation. 
+All in one model!
+1. There are different demand levels for multivariate mixed models, broadly categorised as
+2. Unstructured covariance matrices (default)
+2. Introducing structure into covariance matrices (which can be e.g. used for constructing likelihood tests)
+2. Constraining of each element in the covariance matrix
+2. Assesment of goodness of fit
+ 
+In this wiki, we collect working examples for all R packages allowing to make inferences using multivariate mixed models as described above which we are aware of. Examples are provided for each package for analyses on each biological level as well as for each demand level the package is (to our knowledge) capable of conducting.
+
+## Feedback
+
+We would be very interested in receiving feedback
