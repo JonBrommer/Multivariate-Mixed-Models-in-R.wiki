@@ -51,7 +51,7 @@ In the article, we explain why multivariate mixed model analyses are relevant in
 * between-individual (co)variation
 * phylogenetic (co)variation 
 All in one model!
-1. There are different demand levels for multivariate mixed models, broadly categorised as
+2. There are different demand levels for multivariate mixed models, broadly categorised as
 * Unstructured covariance matrices (default)
 * Introducing structure into covariance matrices (which can be e.g. used for constructing likelihood tests)
 * Constraining of each element in the covariance matrix
