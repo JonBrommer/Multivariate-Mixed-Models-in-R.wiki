@@ -40,4 +40,6 @@ The above clarifies that covariances on the level of the traits measured, C(_z1_
 
 ![different levels](https://www.utu.fi/en/units/sci/units/biology/research/projects/verg/PublishingImages/figureWikiCorrDifferentLEvels.png)
 
+Multivariate mixed models are a great tool for partitioning covariances across various levels.
 
+In the article, we provide more details and explain why such analyses are relevant in ecology and evolution 
