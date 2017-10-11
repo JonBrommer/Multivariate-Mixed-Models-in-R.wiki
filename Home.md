@@ -34,6 +34,9 @@ where C(_s1_,_e2_) and C(_s2_,_e1_) are zero because the residual error for one 
 
 The above thus assumes that values for _s_ and the values for _e_ are drawn from two multivariate (in this case bivariate) normal distributions, each having a covariance matrix specific to either _s_ or _e_.
 
+## example illustrated in R
 
+`require(mvtnorm)
+`
 
 
