@@ -15,7 +15,60 @@ require(sommer)
 load("MMM_wiki_data.RData")
 ```
 
+
 [organisational level 1: genomic](/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples##organisational-level-1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## organisational level 1
 
