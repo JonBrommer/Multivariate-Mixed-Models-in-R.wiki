@@ -18,110 +18,22 @@ load("MMM_wiki_data.RData")
 
 [organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-1)
 
+[organisational level 2: quantitative genetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-2)
 
+[organisational level 3: individual](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-3)
 
-code  
-code  
-code  
-
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-code  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+[organisational level 4: phylogenetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-4)
 
 
 ## organisational level 1
+Genomic data analysis
 
-## organisational level 2: quantitative genetic
+## organisational level 2
+Quantitative genetic analysis (animal model)
 
+## organisational level 3
+Replicated measures taken on the level of the subject, typically individual
 
-
+## organisational level 4
+Phylogenetic analyses
 
