@@ -1,6 +1,6 @@
 Reference for package sommer:
 
-## before getting started
+# before getting started
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
@@ -30,7 +30,7 @@ load("MMM_wiki_data.RData")
 Genomic data analysis
 
 ## organisational level 2
-Quantitative genetic analysis (animal model)
+### Quantitative genetic analysis (animal model)
 
 `sommer` does not include built-in construction of the pedigree. We here use the package `pedigreemm` for this purpose
 
@@ -69,6 +69,29 @@ Based on the above, we now want to implement a mutlivariate model for the traits
 m.biv<-mmer2(cbind(BWT,TARSUS)~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata, MVM=TRUE)
 summary(m.biv)
 ```
+
+The summary output produces, among others, the covariance matrices
+
+Variance-Covariance components:
+
+```
+Var-Covar(g(ANIMAL)) 
+         BWT TARSUS
+BWT    2.031  1.097
+TARSUS 1.097  4.722
+
+Var-Covar(BYEAR) 
+           BWT  TARSUS
+BWT    0.83984 0.07436
+TARSUS 0.07436 1.21564
+
+Var-Covar(Residual) 
+         BWT TARSUS
+BWT    2.760  2.375
+TARSUS 2.375 12.853
+```
+
+
 
 ## organisational level 3
 Replicated measures taken on the level of the subject, typically individual
