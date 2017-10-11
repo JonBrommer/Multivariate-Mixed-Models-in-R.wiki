@@ -44,14 +44,16 @@ Multivariate mixed models are a great tool for partitioning covariances across v
 
 ## Multivariate mixed model examples
 
-In the article, we explain why multivariate mixed model analyses are relevant in ecology and evolution. Two major points we make in the article are that   
-Multivariate mixed models can be used to study different **organisational levels** in ecology and evolution: 
+In the article, we explain why multivariate mixed model analyses are relevant in ecology and evolution. Two major points we make in the article are that:   
+- Multivariate mixed models can be used to study different **organisational levels** in ecology and evolution: 
 1. genomic (co)variation
 1. quantitative genetic (co)variation
 1. between-individual (co)variation
-1. phylogenetic (co)variation 
-All in one model!
-There are different **demand levels** for multivariate mixed models, broadly categorised as    
+1. phylogenetic (co)variation   
+
+All in one model!  
+- There are different **demand levels** for multivariate mixed models, broadly categorised as    
+
 1. Unstructured covariance matrices (default)
 1. Introducing structure into covariance matrices (which can be e.g. used for constructing likelihood tests)
 1. Constraining of each element in the covariance matrix
