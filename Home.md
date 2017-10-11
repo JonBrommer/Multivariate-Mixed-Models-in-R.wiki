@@ -22,7 +22,7 @@ The analyst's main interest when implementing multivariate mixed models is to in
 
 ## An example using equations 
 
-Suppose we have measured traits _z1_ and _z2_ on a number of subjects _i_ (_i_ = 1,2, .., _n_) two times per subject during two trials _t_ (_t_ = 1,2). We now assume each subject has a subject-specific value _s_ for traits 1 and 2, but also a residual (error) value each time the trait is measured on a subject, such that
+Suppose we have measured traits _z1_ and _z2_ on a number of subjects _i_ (_i_ = 1,2, .., _n_) during two trials _t_ (_t_ = 1,2) per subject. We now assume each subject has a subject-specific value _s_ for traits 1 and 2, but also a residual (error) value each time the trait is measured on a subject, such that
 
 _z1_(i,t) = _s1_(i) + _e1_(i,t)    
 _z2_(i,t) = _s2_(i) + _e2_(i,t)
