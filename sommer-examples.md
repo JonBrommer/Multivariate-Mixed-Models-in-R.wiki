@@ -30,7 +30,8 @@ load("MMM_wiki_data.RData")
 Genomic data analysis
 
 ## organisational level 2
-### Quantitative genetic analysis (animal model)
+## Quantitative genetic analysis (animal model)
+### demand level 1 (US covariance matrix)
 
 `sommer` does not include built-in construction of the pedigree. We here use the package `pedigreemm` for this purpose
 
@@ -41,7 +42,7 @@ A<-as.matrix(getA(ped))
 ```
 The object `A` is a matrix denoting the relatedness between all individuals in the pedigree
 
-We can run two univariate animal models using the function `mmer2`. The first one (m1) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is linked to the A matrix. Note the use of g(ANIMAL) signalling the levels of the random effect ANIMAL are found in the A matrix of genetic relationships
+We can run two univariate animal models using the function `mmer2`. The first one (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is linked to the `A` matrix. Note the use of `g(ANIMAL)` signalling the levels of the random effect `ANIMAL` are found in the `A` matrix of genetic relationships
 
 ```
 #set to factors
@@ -52,13 +53,12 @@ gryphondata$SEX<-as.factor(gryphondata$SEX)
 #run model
 m1<-mmer2(BWT~1,random=~BYEAR, G=list(ANIMAL=A),data=gryphondata)
 summary(m1)
-summary(m1)$w
+summary(m1)$w #only prints the variance components
 m2<-mmer2(BWT~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata)
 anova(m2,m1)
-
 ```
 
-The above likelihood ratio test (LRT) assumes that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions. In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom (REFERENCE). The probability (p) value for such a test between the models implemented above is
+The above likelihood ratio test (LRT) as performed by running the command `anova(m2,m1)` assumes that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions. In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom (REFERENCE). The probability (_p_) value for such a test between the models implemented above is
 
 `(1-pchisq(2*(m2$LL-m1$LL),1)+1-pchisq(2*(m2$LL-m1$LL),0))/2`
 
