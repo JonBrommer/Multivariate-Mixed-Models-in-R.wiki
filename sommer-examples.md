@@ -70,7 +70,7 @@ m.biv<-mmer2(cbind(BWT,TARSUS)~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=
 summary(m.biv)
 ```
 
-The summary output produces, among others, the covariance matrices
+The summary output produces, among others, the covariance matrices (variances in diagonal and covariances in off-diagonal, as well as the full list of the variances and covariances inferred with their standard error
 
 ```
 Variance-Covariance components:
@@ -89,6 +89,19 @@ Var-Covar(Residual)
          BWT TARSUS
 BWT    2.760  2.375
 TARSUS 2.375 12.853
+
+Standard errors for variance components:
+                         VarComp VarCompSE  Zratio
+g(ANIMAL).BWT-BWT        2.03098    0.3673  5.5291
+g(ANIMAL).BWT-TARSUS     1.09726    0.5043  2.1757
+g(ANIMAL).TARSUS-TARSUS  4.72175    1.2081  3.9083
+BYEAR.BWT-BWT            0.83984    0.2482  3.3835
+BYEAR.BWT-TARSUS         0.07436    0.2369  0.3139
+BYEAR.TARSUS-TARSUS      1.21564    0.4441  2.7376
+Residual.BWT-BWT         2.76021    0.3020  9.1405
+Residual.BWT-TARSUS      2.37461    0.4438  5.3503
+Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
+
 ```
 
 
