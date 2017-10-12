@@ -170,6 +170,19 @@ pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
 
 ```
 
+It is also possible to link more than one random effect to the pedigree. We here illustrate it by first estimating the maternal (between-mother) variance, which is statistically different from zero. We then proceed by further partitioning the maternal effect into a maternal genetic and a maternal environmental effect. This latter partitioning is not significant.
+
+```
+#maternal effect (differences between mothers)
+m.BWT.mat<-mmer2(BWT~1,random=~BYEAR+g(ANIMAL)+MOTHER, G=list(ANIMAL=A),data=gryphondata)
+summary(m.BWT.mat)
+anova(m.BWT.mat,m2) #test of the inclusion of maternal effect
+#maternal genetic and maternal environmental effects (but note the covariance between g(ANIMAL) and g(MOTHER) cannot be included
+m.BWT.mat.gen<-mmer2(BWT~1,random=~BYEAR+g(ANIMAL)+MOTHER+g(MOTHER), G=list(ANIMAL=A,MOTHER=A),data=gryphondata)
+summary(m.BWT.mat.gen)
+anova(m.BWT.mat.gen,m.BWT.mat) #test for the maternal genetic effect
+```
+
 
 ## organisational level 3
 Replicated measures taken on the level of the subject, typically individual
