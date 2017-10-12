@@ -72,9 +72,9 @@ summary(m.biv)
 
 The summary output produces, among others, the covariance matrices
 
+```
 Variance-Covariance components:
 
-```
 Var-Covar(g(ANIMAL)) 
          BWT TARSUS
 BWT    2.031  1.097
