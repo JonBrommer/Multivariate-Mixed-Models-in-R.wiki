@@ -101,9 +101,24 @@ BYEAR.TARSUS-TARSUS      1.21564    0.4441  2.7376
 Residual.BWT-BWT         2.76021    0.3020  9.1405
 Residual.BWT-TARSUS      2.37461    0.4438  5.3503
 Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
-
 ```
 
+As alwys in R, we can use `str()` to find out where in the object `m.biv` the variance components are stored. We can use the variance components to calculate the correlations
+
+```
+# genetic correlation
+m.biv$var.comp$`g(ANIMAL)`[1,2]/sqrt(m.biv$var.comp$`g(ANIMAL)`[1,1]*m.biv$var.comp$`g(ANIMAL)`[2,2])
+
+# corr on the level of birth year
+m.biv$var.comp$BYEAR[1,2]/sqrt(m.biv$var.comp$BYEAR[1,1]*m.biv$var.comp$BYEAR[2,2])
+
+# corr on the level of residuals
+m.biv$var.comp$Residual[1,2]/sqrt(m.biv$var.comp$Residual[1,1]*m.biv$var.comp$Residual[2,2])
+```
+
+However, the same can be accomplished using the `pin()` function of `sommer` which also provides the standard error using the delta method
+
+CODE
 
 
 ## organisational level 3
