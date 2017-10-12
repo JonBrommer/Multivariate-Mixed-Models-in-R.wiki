@@ -67,8 +67,8 @@ The above likelihood ratio test (LRT) performed by running the command `anova(m2
 Based on the above, we now want to implement a mutlivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`g(ANIMAL)`) and birth year (`BYEAR`) levels. This is done as follows:
 
 ```
-m.biv<-mmer2(cbind(BWT,TARSUS)~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata, MVM=TRUE)
-summary(m.biv)
+m.biv.gen<-mmer2(cbind(BWT,TARSUS)~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata, MVM=TRUE)
+summary(m.biv.gen)
 ```
 
 The summary output produces, among others, the covariance matrices (variances in diagonal and covariances in off-diagonal, as well as the full list of the variances and covariances inferred with their standard error
@@ -104,22 +104,42 @@ Residual.BWT-TARSUS      2.37461    0.4438  5.3503
 Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
 ```
 
-As alwys in R, we can use `str()` to find out where in the object `m.biv` the variance components are stored. We can use the variance components to calculate the correlations
+As always in R, we can use `str()` to find out where in the object `m.biv` the variance components are stored. We can use the variance components to calculate the correlations
 
 ```
+#point estimate of correlation derived directly from covariance matrix
 # genetic correlation
-m.biv$var.comp$`g(ANIMAL)`[1,2]/sqrt(m.biv$var.comp$`g(ANIMAL)`[1,1]*m.biv$var.comp$`g(ANIMAL)`[2,2])
-
+m.biv.gen$var.comp$`g(ANIMAL)`[1,2]/sqrt(m.biv.gen$var.comp$`g(ANIMAL)`[1,1]*m.biv.gen$var.comp$`g(ANIMAL)`[2,2])
 # corr on the level of birth year
-m.biv$var.comp$BYEAR[1,2]/sqrt(m.biv$var.comp$BYEAR[1,1]*m.biv$var.comp$BYEAR[2,2])
-
+m.biv.gen$var.comp$BYEAR[1,2]/sqrt(m.biv.gen$var.comp$BYEAR[1,1]*m.biv.gen$var.comp$BYEAR[2,2])
 # corr on the level of residuals
-m.biv$var.comp$Residual[1,2]/sqrt(m.biv$var.comp$Residual[1,1]*m.biv$var.comp$Residual[2,2])
+m.biv.gen$var.comp$Residual[1,2]/sqrt(m.biv.gen$var.comp$Residual[1,1]*m.biv.gen$var.comp$Residual[2,2])
 ```
 
-However, the same can be accomplished using the `pin()` function of `sommer` which also provides the standard error using the delta method
+However, the same can be accomplished using the `pin()` function of `sommer` which also provides the standard error using the delta method. This function is generic; it allows the analyst to specify the function of the variance components of interest, where the variance components are indexed by "V" followed by their number. As the correlation between X and Y is the covariances between X and Y scaled by the product of the standard deviations of X and Y, we can 
+write:
 
-CODE
+```
+#using the pin: what are the numbers? (get var components from summary(m.biv.gen)) and number them
+#                         VarComp VarCompSE  Zratio
+#1. g(ANIMAL).BWT-BWT        2.03098    0.3673  5.5291
+#2. g(ANIMAL).BWT-TARSUS     1.09726    0.5043  2.1757
+#3. g(ANIMAL).TARSUS-TARSUS  4.72175    1.2081  3.9083
+#4. BYEAR.BWT-BWT            0.83984    0.2482  3.3835
+#5. BYEAR.BWT-TARSUS         0.07436    0.2369  0.3139
+#6. BYEAR.TARSUS-TARSUS      1.21564    0.4441  2.7376
+#7. Residual.BWT-BWT         2.76021    0.3020  9.1405
+#8. Residual.BWT-TARSUS      2.37461    0.4438  5.3503
+#9. Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
+# genetic correlation
+pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
+# corr on the level of birth year
+pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
+# corr on the level of residuals
+pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
+# corr on the phenotypic level
+pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
+```
 
 
 ## organisational level 3
