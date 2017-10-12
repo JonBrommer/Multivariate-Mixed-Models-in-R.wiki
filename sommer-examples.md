@@ -1,6 +1,19 @@
 Reference for package sommer:
 
-# before getting started
+# Example scripts for analyses on different organisational levels
+
+[before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#before-getting-started)
+
+[organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-1)
+
+[organisational level 2: quantitative genetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-2)
+
+[organisational level 3: individual](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-3)
+
+[organisational level 4: phylogenetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-4)
+
+
+## before getting started
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
@@ -14,17 +27,6 @@ Reference for package sommer:
 require(sommer)
 load("MMM_wiki_data.RData")
 ```
-
-# Example scripts for analyses on different organisational levels
-
-[organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-1)
-
-[organisational level 2: quantitative genetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-2)
-
-[organisational level 3: individual](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-3)
-
-[organisational level 4: phylogenetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-4)
-
 
 ## organisational level 1
 Genomic data analysis
@@ -137,8 +139,35 @@ pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
 pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
 # corr on the level of residuals
 pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
+```
+
+The last lines in the above script produces the correlations on the different random-effect levels 
+```
+> pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
+     Estimate        SE
+r.A 0.3538687 0.1326352
+> pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
+       Estimate        SE
+r.BY 0.07368545 0.2306914
+> pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
+       Estimate         SE
+r.res 0.3988711 0.05917231
+```
+Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`.
+
+The nice feature of the `pin()` function is that it can be used for other functions of the variance components as well. For example, to sum all inferred variance components to obtain the phenotypic variance and its standard error or to infer the phenotypic correlation between `TARS` and `BWT`
+
+**THIS DOES NOW NOT WORK PROPERLY FOR THE V AND C**
+
+```
+#phenotypic variances
+pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)
+pin(m.biv.gen, V.pheno.BWT~V3+V6+V9)
+#phenotypic covariance
+pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))
 # corr on the phenotypic level
 pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
+
 ```
 
 
