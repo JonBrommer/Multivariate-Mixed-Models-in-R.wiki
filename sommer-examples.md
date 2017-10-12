@@ -7,9 +7,9 @@ Reference for package sommer:
 [download MMM_wiki_data.Rdata](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/data/MMM_wiki_data.RData)
 
 2) Install the package "sommer"
+`install.packages(sommer)`
 
-3) Start your script with
-
+3) Include at the start of your script the following lines of code
 ```
 require(sommer)
 load("MMM_wiki_data.RData")
