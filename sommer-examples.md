@@ -33,16 +33,17 @@ Genomic data analysis
 ## Quantitative genetic analysis (animal model)
 ### demand level 1 (US covariance matrix)
 
-`sommer` does not include built-in construction of the pedigree. We here use the package `pedigreemm` for this purpose
+`sommer` does not include built-in construction of the pedigree. We here use the package `pedigreemm` for this purpose, but - as usual in R - different approaches can be used
 
 ```
 require(pedigreemm)
 ped <- pedigree(sire = gryphonped[,"FATHER"],dam  = gryphonped[,"MOTHER"], label= gryphonped[,"ID"])
 A<-as.matrix(getA(ped))
 ```
-The object `A` is a matrix denoting the relatedness between all individuals in the pedigree
+The object `A` is a matrix denoting the relatedness between all individuals in the pedigree.
 
-We can run two univariate animal models using the function `mmer2`. The first one (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is linked to the `A` matrix. Note the use of `g(ANIMAL)` signalling the levels of the random effect `ANIMAL` are found in the `A` matrix of genetic relationships
+We can run two univariate animal models using the function `mmer2()`. This is the convenience function in `sommer` for  running multivariate mixed models using a function-style scripting. The function `mmer()` is used for lower-level specification of the multivariate mixed model equations.  
+The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is a random effect linked to the `A` matrix modeling the additive genetic effect calculated by the phenotypic resemblance across relatives (as derived from the pedigree). Note the use of `g(ANIMAL)` as a random effect signalling that the levels occurring in the random effect `ANIMAL` are found in the `A` matrix of genetic relationships between individuals
 
 ```
 #set to factors
@@ -58,7 +59,7 @@ m2<-mmer2(BWT~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata)
 anova(m2,m1)
 ```
 
-The above likelihood ratio test (LRT) as performed by running the command `anova(m2,m1)` assumes that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions. In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom (REFERENCE). The probability (_p_) value for such a test between the models implemented above is
+The above likelihood ratio test (LRT) performed by running the command `anova(m2,m1)` assumes that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions, because the test is performed at the boundary of the parameters space (variances cannot be negative). In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom ([Self & Liang 1987](http://www.stat.cmu.edu/~brian/763/week06/papers/self-liang-1987.pdf)). The probability (_p_) value for such a test between the models implemented above is
 
 `(1-pchisq(2*(m2$LL-m1$LL),1)+1-pchisq(2*(m2$LL-m1$LL),0))/2`
 
