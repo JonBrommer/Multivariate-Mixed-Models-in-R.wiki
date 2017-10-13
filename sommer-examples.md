@@ -1,4 +1,6 @@
-Reference for package sommer:  
+R package sommer:  
+Author: Giovanny Covarrubias-Pazaran                         []
+Published: PLOS ONE 2016, 11(6):1-15
 
 
 # Example scripts for analyses on different organisational levels
