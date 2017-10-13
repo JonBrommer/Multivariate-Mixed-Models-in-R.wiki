@@ -1,6 +1,9 @@
-Reference for package sommer:
+Reference for package sommer:  
+
+In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are divided into increasing "demand levels". Not all packages allow one to carry out analyses on all organisational or demand levels.  
 
 # Example scripts for analyses on different organisational levels
+
 
 [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#before-getting-started)
 
