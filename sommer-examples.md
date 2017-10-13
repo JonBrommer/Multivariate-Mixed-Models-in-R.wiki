@@ -1,7 +1,6 @@
-R package sommer:  
-Author: Giovanny Covarrubias-Pazaran                         []
-Published: PLOS ONE 2016, 11(6):1-15
-
+R package `sommer`:  
+_Author_: Giovanny Covarrubias-Pazaran  
+_Publication_: [PLoS ONE 2016, 11(6):1-15](http://journals.plos.org/plosone/article?id=10.1371/journal.pone.0156744)  
 
 # Example scripts for analyses on different organisational levels
 
