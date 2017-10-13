@@ -1,6 +1,5 @@
 Reference for package sommer:  
 
-In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are divided into increasing "demand levels". Not all packages allow one to carry out analyses on all organisational or demand levels.  
 
 # Example scripts for analyses on different organisational levels
 
@@ -17,6 +16,8 @@ In this wiki, we provide and explain example scripts implementing multivariate m
 
 
 ## before getting started
+
+In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are divided into increasing "demand levels". Not all packages allow one to carry out analyses on all organisational or demand levels. If you do not wish to read the "explained" version of the script, you can use the link to the full (annotated) script. Before running the scripts, you should:
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
