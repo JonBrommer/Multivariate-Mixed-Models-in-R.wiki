@@ -18,7 +18,7 @@ _Publication_: [PLoS ONE 2016, 11(6):1-15](http://journals.plos.org/plosone/arti
 
 ## before getting started
 
-In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are divided into increasing "demand levels". Not all packages allow one to carry out analyses on all organisational or demand levels. If you do not wish to read the "explained" version of the script, you can use the link to the full (annotated) script. Before running the scripts, you should:
+In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are given for the "default" multivariate mixed models which we term demand level 1. Examples using this package for higher demand levels are given at the bottom of the page. Not all packages allow one to carry out analyses on all organisational or demand levels. If you do not wish to read the "explained" version of the script, you can use the link to the full (annotated) script. Before running the scripts, you should:
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
@@ -194,42 +194,6 @@ pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))*5.6112
 
 ```
 
-## organisational level 2: demand level 2 (structured covariance matrix)
-
-`sommer` function `mmer2()` has a built-in specification for a diagonal matrix structure (only variances are inferred ), called `diag`. We can use this structured covariance matrix to construct a likelihood ratio test between a multivariate model allowing additive genetic covariance and one that does not  
-```
-m.biv.gen<-mmer2(cbind(BWT,TARSUS)~SEX,random=~us(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata)
-m.biv.gen.diag<-mmer2(cbind(BWT,TARSUS)~SEX,random=~diag(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata)
-#LRT
-chi.LRT=2*(m.biv.gen$LL-m.biv.gen.diag$LL)
-p.LRT=1-pchisq(2*(m.biv.gen$LL-m.biv.gen.diag$LL),1)
-```
-where the Likelihood Ratio Test (LRT) is performed with 1 degree of freedom as the models differ in one parameter (additive genetic covariance). `summary(m.biv.gen.diag)` produces
-```
-==================================================
-Variance-Covariance components:
-                        VarComp VarCompSE Zratio
-g(ANIMAL).BWT-BWT        2.1105    0.4356 4.8446
-g(ANIMAL).BWT-TARSUS     0.0000       NaN 0.0000
-g(ANIMAL).TARSUS-TARSUS  4.9785    1.7032 2.9229
-BYEAR.BWT-BWT            0.9117    0.2777 3.2829
-BYEAR.BWT-TARSUS         0.2688    0.3260 0.8247
-BYEAR.TARSUS-TARSUS      1.9866    0.7201 2.7589
-units.BWT-BWT            2.7788    0.3675 7.5606
-units.BWT-TARSUS         3.9793    0.6025 6.6051
-units.TARSUS-TARSUS     16.5922    1.6856 9.8432
-```
-where the covariance for `g(ANIMAL)` is not inferred.
-
-The above will also generalise to more than 2 traits, where the test in those cases is for significance of a "general" covariance structure (as opposed to any specific covariance term as in this 2-trait example).
-
-The `diag` structured covariance matrix can be used also for the other random effects and dor the residual covariance matrix.
-
-`sommer` function `mmer2()` furthermore has the capacity for user-defined specification of covariance matrices using the `at`, `and` and `grp` specifications.
-
-
-
-
 ## organisational level 3
 Replicated measures taken on the level of the subject, typically individual
 
@@ -316,9 +280,44 @@ V.pheno.z1 8.202887 0.608833
 V.pheno.z2 7.997842 0.6070378
 ``` 
 
-## organisational level 3: demand level 2 (structured covariance matrix)
-
-
 ## organisational level 4
 Phylogenetic analyses
+
+
+# demand level 2 (structured covariance matrix)
+
+`sommer` function `mmer2()` has a built-in specification for a diagonal matrix structure (only variances are inferred ), called `diag`. We can use this structured covariance matrix to construct a likelihood ratio test between a multivariate model allowing additive genetic covariance and one that does not. We illustrate structures covarianca matrices based on organisational level 2 (quantitative genetic models) and this section should be used as a basis for running the script presented below.
+  
+```
+m.biv.gen<-mmer2(cbind(BWT,TARSUS)~SEX,random=~us(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata) #unstructred covariance matrices
+m.biv.gen.diag<-mmer2(cbind(BWT,TARSUS)~SEX,random=~diag(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata) #diagonal structure in g(ANIMAL)
+#LRT
+chi.LRT=2*(m.biv.gen$LL-m.biv.gen.diag$LL)
+p.LRT=1-pchisq(2*(m.biv.gen$LL-m.biv.gen.diag$LL),1)
+```
+where the Likelihood Ratio Test (LRT) is performed with 1 degree of freedom as the models differ in one parameter (additive genetic covariance). `summary(m.biv.gen.diag)` produces
+```
+==================================================
+Variance-Covariance components:
+                        VarComp VarCompSE Zratio
+g(ANIMAL).BWT-BWT        2.1105    0.4356 4.8446
+g(ANIMAL).BWT-TARSUS     0.0000       NaN 0.0000
+g(ANIMAL).TARSUS-TARSUS  4.9785    1.7032 2.9229
+BYEAR.BWT-BWT            0.9117    0.2777 3.2829
+BYEAR.BWT-TARSUS         0.2688    0.3260 0.8247
+BYEAR.TARSUS-TARSUS      1.9866    0.7201 2.7589
+units.BWT-BWT            2.7788    0.3675 7.5606
+units.BWT-TARSUS         3.9793    0.6025 6.6051
+units.TARSUS-TARSUS     16.5922    1.6856 9.8432
+```
+where the covariance for `g(ANIMAL)` is not inferred.
+
+The above will also generalise to more than 2 traits, where the test in those cases is for significance of a "general" covariance structure (as opposed to any specific covariance term as in this 2-trait example).
+
+The `diag` structured covariance matrix can be used also for the other random effects and dor the residual covariance matrix.
+
+`sommer` function `mmer2()` furthermore has the capacity for user-defined specification of covariance matrices using the `at`, `and` and `grp` specifications.
+
+
+
 
