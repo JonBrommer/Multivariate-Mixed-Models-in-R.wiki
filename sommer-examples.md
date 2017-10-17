@@ -233,6 +233,92 @@ The `diag` structured covariance matrix can be used also for the other random ef
 ## organisational level 3
 Replicated measures taken on the level of the subject, typically individual
 
+### demand level 1
+
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).  
+```
+m.biv<-mmer2(cbind(z1,z2)~1,random=~us(trait):ID, rcov=~us(trait):units, data=df.z)
+summary(m.biv)
+``` 
+where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits (response variables), thus 2 x 2 in this case. `summary` produces the output  
+```
+==================================================
+    Multivariate Linear Mixed Model fit by REML    
+******************  sommer 3.0  ****************** 
+==================================================
+         logLik     AIC      BIC Method Converge
+Value -367.6085 739.217 748.5862    MNR     TRUE
+==================================================
+Variance-Covariance components:
+            VarComp VarCompSE Zratio
+ID.z1-z1     2.5607    0.6088  4.206
+ID.z1-z2     1.3744    0.4374  3.142
+ID.z2-z2     3.0701    0.6070  5.058
+units.z1-z1  5.6422    0.5642 10.000
+units.z1-z2 -0.4478    0.3742 -1.197
+units.z2-z2  4.9277    0.4928 10.000
+==================================================
+...
+```
+where covariance on the level of the subject `ID` is the second term (`ID.z1-z2`) and the between-subject variances  in `z1` and `z2` are `ID.z1-z1` and `ID.z2-z2` respectively. The term `units` stands for the residual, again these are given in the order variance in `z1`, covariance `z1-z2` and variance in `z2`. (If you feel the notation is confusing, remember that cov of a variable with itself is its variance).
+
+We can use the `pin()` function to calculate functions of the variance components. This function also provides the standard error using the delta method. This function is generic; it allows the analyst to specify the function of the variance components of interest, where the variance components are indexed by "V" followed by their number. It is handy to copy-paste and number the output of variance components  
+
+```
+summary(m2)
+#Variance-Covariance components:
+#            VarComp VarCompSE Zratio
+#1. ID.z1-z1     2.5607    0.6088  4.206
+#2. ID.z1-z2     1.3744    0.4374  3.142
+#3. ID.z2-z2     3.0701    0.6070  5.058
+#4. units.z1-z1  5.6422    0.5642 10.000
+#5. units.z1-z2 -0.4478    0.3742 -1.197
+#6. units.z2-z2  4.9277    0.4928 10.000
+```
+We can use the `pin()` function to infer the proportion of phenotypic variance explained by the random effect `ID`. This is the repeatability
+
+```
+#proportion explained by between-individual variance
+pin(m.biv,prop.ID~V1/(V1+V4))
+pin(m.biv,prop.ID~V3/(V3+V6))
+```
+or the correlation (scaled covariance) on the different levels
+```
+#correlation on the between-individual level
+pin(m.biv,r.ID~V2/sqrt(V1*V3))
+#correlation on the residual level
+pin(m.biv,r.res~V5/sqrt(V4*V6))
+#correlation on the phenotypic level
+pin(m.biv,r.pheno~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
+``` 
+which produces
+``` 
+      Estimate        SE
+r.ID 0.4902075 0.1521335
+         Estimate         SE
+r.res -0.08492777 0.07020048
+        Estimate         SE
+r.pheno 0.114404 0.05248722
+``` 
+The multivariate mixed model has thus captured the positive and reasonably large between-subject correlation, the low residual correlation and the low resulting phenotypic correlation which was simulated.  
+Although generic, the `pin()` function works on scaled variance components. For ratios - as done above - this is not a problem as the sclaing factor cancels out. However, for other functions of variance components, the output needs to be converted back to the data scale. This is done by multiplying with the variance of the response variable in the data such that
+```
+#phenotypic variances
+pin(m.biv,V.pheno.z1~V1+V4)*var(df.z$z1)
+pin(m.biv,V.pheno.z2~V3+V6)*var(df.z$z2)
+```
+produces the total (conditional on fixed effect) variances inferred by the model and its s.e.
+
+```
+           Estimate       SE
+V.pheno.z1 8.202887 0.608833
+           Estimate        SE
+V.pheno.z2 7.997842 0.6070378
+``` 
+
+## organisational level 3: demand level 2 (structured covariance matrix)
+
+
 ## organisational level 4
 Phylogenetic analyses
 
