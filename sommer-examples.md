@@ -70,123 +70,133 @@ The above likelihood ratio test (LRT) performed by running the command `anova(m2
 
 `(1-pchisq(2*(m2$LL-m1$LL),1)+1-pchisq(2*(m2$LL-m1$LL),0))/2`
 
-### multivariate mixed model
-Based on the above, we now want to implement a mutlivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`g(ANIMAL)`) and birth year (`BYEAR`) levels. This is done as follows:
+We can use the `pin()` function to calculate functions of the variance components. This function also provides the standard error using the delta method. This function is generic; it allows the analyst to specify the function of the variance components of interest, where the variance components are indexed by "V" followed by their number. It is handy to copy-paste and number the output of variance components  
 
 ```
-m.biv.gen<-mmer2(cbind(BWT,TARSUS)~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata, MVM=TRUE)
+summary(m2)
+#==================================================
+#Variance-Covariance components:
+#                  VarComp VarCompSE Zratio
+#1.g(ANIMAL).BWT-BWT   2.838    0.5396  5.261
+#2.BYEAR.BWT-BWT       1.234    0.3673  3.360
+#3. units.BWT-BWT       2.962    0.4360  6.793
+#==================================================
+```
+`sommer` produces the output for (V1) the additive genetic variance in BWT, (V2) the birth year variance and (V3) the residuals (called units). For example, we want to calculate the phenotypic variance  (sum of all variance components `V1+V2+V3`). Simply applying the `pin()` function is - in this case - not sufficient because the result is given on the scaled-variance scale.
+```
+pin(m2, Vp.BWT~(V1+V2+V3)) #not correct
+        Estimate         SE
+Vp.BWT 0.9728514 0.06530932
+```
+We need to transform it back to the data scale, which is done by multiplication of the scaled estimate and the variance in the measures
+```
+> pin(m2, Vp.BWT~(V1+V2+V3))*var(gryphondata$BWT,na.rm=T) #correct: re-scale to data scale 
+       Estimate        SE
+Vp.BWT 7.034651 0.4722492
+```
+When calculating ratios the back-scaling is canceled out, so when calculating heritability, it is sufficient to specify
+```
+> pin(m2, h2.BWT~V2/(V1+V3))
+        Estimate         SE
+h2.BWT 0.2127882 0.06462043
+```
+
+
+### multivariate mixed model
+We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`g(ANIMAL)`) and birth year (`BYEAR`) levels. This is done as follows:
+
+```
+m.biv.gen<-mmer2(cbind(BWT,TARSUS)~1,random=~us(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata)
 summary(m.biv.gen)
 ```
-
-The summary output produces, among others, the covariance matrices (variances in diagonal and covariances in off-diagonal, as well as the full list of the variances and covariances inferred with their standard error
+where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits considered (here 2 x 2). Thus, the model above specifies unstructured covariance matrices on all levels (additive genetic, birth-year and residuals).  
+The summary output produces, among others, the full list of the variances and covariances inferred with their standard error and Z ratio (estimate divided by SE; if above 2 can be taken as providing support for being non-zero)
 
 ```
+==================================================
+    Multivariate Linear Mixed Model fit by REML    
+******************  sommer 3.0  ****************** 
+==================================================
+        logLik      AIC      BIC Method Converge
+Value -661.579 1327.158 1338.044    MNR     TRUE
+==================================================
 Variance-Covariance components:
-
-Var-Covar(g(ANIMAL)) 
-         BWT TARSUS
-BWT    2.031  1.097
-TARSUS 1.097  4.722
-
-Var-Covar(BYEAR) 
-           BWT  TARSUS
-BWT    0.83984 0.07436
-TARSUS 0.07436 1.21564
-
-Var-Covar(Residual) 
-         BWT TARSUS
-BWT    2.760  2.375
-TARSUS 2.375 12.853
-
-Standard errors for variance components:
-                         VarComp VarCompSE  Zratio
-g(ANIMAL).BWT-BWT        2.03098    0.3673  5.5291
-g(ANIMAL).BWT-TARSUS     1.09726    0.5043  2.1757
-g(ANIMAL).TARSUS-TARSUS  4.72175    1.2081  3.9083
-BYEAR.BWT-BWT            0.83984    0.2482  3.3835
-BYEAR.BWT-TARSUS         0.07436    0.2369  0.3139
-BYEAR.TARSUS-TARSUS      1.21564    0.4441  2.7376
-Residual.BWT-BWT         2.76021    0.3020  9.1405
-Residual.BWT-TARSUS      2.37461    0.4438  5.3503
-Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
+                         VarComp VarCompSE Zratio
+g(ANIMAL).BWT-BWT        2.76955    0.5346 5.1808
+g(ANIMAL).BWT-TARSUS     1.49218    0.7564 1.9729
+g(ANIMAL).TARSUS-TARSUS  7.13805    1.8675 3.8223
+BYEAR.BWT-BWT            1.24039    0.3684 3.3666
+BYEAR.BWT-TARSUS         0.08291    0.3663 0.2264
+BYEAR.TARSUS-TARSUS      1.98210    0.7159 2.7686
+units.BWT-BWT            3.01411    0.4353 6.9248
+units.BWT-TARSUS         2.88036    0.6547 4.3996
+units.TARSUS-TARSUS     14.70274    1.7019 8.6388
+==================================================
+...
 ```
 
-As always in R, we can use `str()` to find out where in the object `m.biv` the variance components are stored. We can use the variance components to calculate the correlations
-
-```
-#point estimate of correlation derived directly from covariance matrix
-# genetic correlation
-m.biv.gen$var.comp$`g(ANIMAL)`[1,2]/sqrt(m.biv.gen$var.comp$`g(ANIMAL)`[1,1]*m.biv.gen$var.comp$`g(ANIMAL)`[2,2])
-# corr on the level of birth year
-m.biv.gen$var.comp$BYEAR[1,2]/sqrt(m.biv.gen$var.comp$BYEAR[1,1]*m.biv.gen$var.comp$BYEAR[2,2])
-# corr on the level of residuals
-m.biv.gen$var.comp$Residual[1,2]/sqrt(m.biv.gen$var.comp$Residual[1,1]*m.biv.gen$var.comp$Residual[2,2])
-```
-
-However, the same can be accomplished using the `pin()` function of `sommer` which also provides the standard error using the delta method. This function is generic; it allows the analyst to specify the function of the variance components of interest, where the variance components are indexed by "V" followed by their number. As the correlation between X and Y is the covariances between X and Y scaled by the product of the standard deviations of X and Y, we can 
+We can use the inferred variance components and the `pin()` function of `sommer`. As the correlation between X and Y is the covariances between X and Y scaled by the product of the standard deviations of X and Y, we can 
 write:
 
 ```
 #using the pin: what are the numbers? (get var components from summary(m.biv.gen)) and number them
-#                         VarComp VarCompSE  Zratio
-#1. g(ANIMAL).BWT-BWT        2.03098    0.3673  5.5291
-#2. g(ANIMAL).BWT-TARSUS     1.09726    0.5043  2.1757
-#3. g(ANIMAL).TARSUS-TARSUS  4.72175    1.2081  3.9083
-#4. BYEAR.BWT-BWT            0.83984    0.2482  3.3835
-#5. BYEAR.BWT-TARSUS         0.07436    0.2369  0.3139
-#6. BYEAR.TARSUS-TARSUS      1.21564    0.4441  2.7376
-#7. Residual.BWT-BWT         2.76021    0.3020  9.1405
-#8. Residual.BWT-TARSUS      2.37461    0.4438  5.3503
-#9. Residual.TARSUS-TARSUS  12.85295    1.1393 11.2819
-# genetic correlation
-pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
-# corr on the level of birth year
-pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
-# corr on the level of residuals
-pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
+#Variance-Covariance components:
+#                         VarComp VarCompSE Zratio
+#1. g(ANIMAL).BWT-BWT        2.76955    0.5346 5.1808
+#2. g(ANIMAL).BWT-TARSUS     1.49218    0.7564 1.9729
+#3. g(ANIMAL).TARSUS-TARSUS  7.13805    1.8675 3.8223
+#4. BYEAR.BWT-BWT            1.24039    0.3684 3.3666
+#5. BYEAR.BWT-TARSUS         0.08291    0.3663 0.2264
+#6. BYEAR.TARSUS-TARSUS      1.98210    0.7159 2.7686
+#7. units.BWT-BWT            3.01411    0.4353 6.9248
+#8. units.BWT-TARSUS         2.88036    0.6547 4.3996
+#9. units.TARSUS-TARSUS     14.70274    1.7019 8.6388
+#==================================================
 ```
 
-The last lines in the above script produces the correlations on the different random-effect levels 
+The `pin()` function produces the ratios and correlations on the different random-effect levels and gives the following 
 ```
+> #heritabilities
+> pin(m.biv.gen,h2.BWT~V1/(V1+V4+V6))
+        Estimate         SE
+h2.BWT 0.6002909 0.07272526
+> pin(m.biv.gen,h2.TARS~V3/(V3+V6+V9))
+         Estimate        SE
+h2.TARS 0.2996406 0.0737652
+> # genetic correlation
 > pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
-     Estimate        SE
-r.A 0.3538687 0.1326352
+    Estimate        SE
+r.A 0.335611 0.1392742
+> # corr on the level of birth year
 > pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
        Estimate        SE
-r.BY 0.07368545 0.2306914
+r.BY 0.05286878 0.2308698
+> # corr on the level of residuals
 > pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
-       Estimate         SE
-r.res 0.3988711 0.05917231
+       Estimate       SE
+r.res 0.4326788 0.076037
+> pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
+         Estimate        SE
+r.pheno 0.3444299 0.0385446
 ```
 Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`.
 
 The nice feature of the `pin()` function is that it can be used for other functions of the variance components as well. For example, to sum all inferred variance components to obtain the phenotypic variance and its standard error or to infer the phenotypic correlation between `TARS` and `BWT`
 
-**THIS DOES NOW NOT WORK PROPERLY FOR THE V AND C**
+**THIS DOES NOW NOT WORK PROPERLY FOR COV*
 
 ```
 #phenotypic variances
-pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)
-pin(m.biv.gen, V.pheno.BWT~V3+V6+V9)
+pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)*var(gryphondata$BWT,na.rm=T)
+pin(m.biv.gen, V.pheno.TARSUS~V3+V6+V9)*var(gryphondata$TARSUS,na.rm=T)
 #phenotypic covariance
-pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))
-# corr on the phenotypic level
-pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
+pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))*5.6112
 
 ```
 
-It is also possible to link more than one random effect to the pedigree. We here illustrate it by first estimating the maternal (between-mother) variance, which is statistically different from zero. We then proceed by further partitioning the maternal effect into a maternal genetic and a maternal environmental effect. This latter partitioning is not significant.
+### organisational level 2: demand level 2 (structured covariance matrix)
 
-```
-#maternal effect (differences between mothers)
-m.BWT.mat<-mmer2(BWT~1,random=~BYEAR+g(ANIMAL)+MOTHER, G=list(ANIMAL=A),data=gryphondata)
-summary(m.BWT.mat)
-anova(m.BWT.mat,m2) #test of the inclusion of maternal effect
-#maternal genetic and maternal environmental effects (but note the covariance between g(ANIMAL) and g(MOTHER) cannot be included
-m.BWT.mat.gen<-mmer2(BWT~1,random=~BYEAR+g(ANIMAL)+MOTHER+g(MOTHER), G=list(ANIMAL=A,MOTHER=A),data=gryphondata)
-summary(m.BWT.mat.gen)
-anova(m.BWT.mat.gen,m.BWT.mat) #test for the maternal genetic effect
-```
+
 
 
 ## organisational level 3
