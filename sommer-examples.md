@@ -225,7 +225,7 @@ The above will also generalise to more than 2 traits, where the test in those ca
 
 The `diag` structured covariance matrix can be used also for the other random effects and dor the residual covariance matrix.
 
-`sommer` function `mmer2()` furthermore has the capacity for user-defined specification of covariance matrices using the `at`, `and` and `grp` specification. The structure `at` is used for specification of heterogeneous variances.
+`sommer` function `mmer2()` furthermore has the capacity for user-defined specification of covariance matrices using the `at`, `and` and `grp` specifications.
 
 
 
