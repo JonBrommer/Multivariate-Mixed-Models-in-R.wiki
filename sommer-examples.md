@@ -343,4 +343,75 @@ produces
             Estimate       SE
 propV.spec 0.4466659 0.245891
 ```
-indicating that a sizeable part of the variance in the response variable occurs between species.
+indicating that a sizeable part of the variance in the response variable occurs between species although the uncertainty (SE) is large. 
+
+## multivariate mixed model with phylogeny
+
+To extend the above univariate model, a random second variable was created and called `Z2`. Thus, this example is merely to illustrate the script:
+ 
+A bivariate phylogenetic model in `sommer` is specified as follows
+```
+m7.biv<-mmer2(cbind(Z,Z2)~1, random=~us(trait):g(tips), G=list(tips=A.phylo), rcov = ~ us(trait):units, data=Adams.data) summary(m7.biv)
+```
+where the last line produces the summary containing the inferred variance components 
+```
+...
+==================================================
+Variance-Covariance components:
+               VarComp VarCompSE  Zratio
+g(tips).Z-Z    0.29017    0.2417  1.2003
+g(tips).Z-Z2   0.04198    0.2992  0.1403
+g(tips).Z2-Z2  0.08891    0.6570  0.1353
+units.Z-Z      0.41555    0.1347  3.0861
+units.Z-Z2    -0.18019    0.2618 -0.6882
+units.Z2-Z2    3.85209    0.9923  3.8821
+==================================================
+...
+```
+Here, the `g(tips).Z-Z` indicates the variance between the species; `g(tips).Z-Z2` the covariance and `g(tips).Z2-Z2` the variance in `Z2`. The term `units` is used for the residual (within-species) (co)variances following the same logic.
+
+It is handy to number the above components by adding the number in the script
+```
+#Variance-Covariance components:
+#               VarComp VarCompSE  Zratio
+#1. g(tips).Z-Z    0.29017    0.2417  1.2003
+#2. g(tips).Z-Z2   0.04198    0.2992  0.1403
+#3. g(tips).Z2-Z2  0.08891    0.6570  0.1353
+#4. units.Z-Z      0.41555    0.1347  3.0861
+#5. units.Z-Z2    -0.18019    0.2618 -0.6882
+#6. units.Z2-Z2    3.85209    0.9923  3.8821
+#==================================================
+```
+The numbering helps us to pick the right (co)variances when using the `pin` function to infer proportions and correlations and other functions. For example,  the proportion of all variance between species
+```
+pin(m7.biv, propV.spec.Z1~V1/(V1+V4))
+pin(m7.biv, propV.spec.Z2~V3/(V3+V6))
+```
+Or the correlation on different levels:
+```
+#between species
+pin(m7.biv, corr.spec.Z1.Z2~V2/sqrt(V1*V3))
+#within species 
+pin(m7.biv, corr.res.Z1.Z2~V5/sqrt(V4*V6))
+#overall (phenotypic)
+pin(m7.biv, corr.pheno.Z1.Z2~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
+```
+The latter lines produces
+```
+> #between species
+> pin(m7.biv, corr.spec.Z1.Z2~V2/sqrt(V1*V3))
+                 Estimate       SE
+corr.spec.Z1.Z2 0.2613263 2.097899
+> #within species 
+> pin(m7.biv, corr.res.Z1.Z2~V5/sqrt(V4*V6))
+                 Estimate        SE
+corr.res.Z1.Z2 -0.1424199 0.2024128
+> #overall (phenotypic)
+> pin(m7.biv, corr.pheno.Z1.Z2~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
+                    Estimate        SE
+corr.pheno.Z1.Z2 -0.08287722 0.1752606
+```
+Thus, in this (simulated) example, there is clearly large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+
+
+
