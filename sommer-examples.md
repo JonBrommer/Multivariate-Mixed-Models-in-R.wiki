@@ -18,7 +18,7 @@ _Publication_: [PLoS ONE 2016, 11(6):1-15](http://journals.plos.org/plosone/arti
 
 ## before getting started
 
-In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. Within each "organisational level", examples are given for the "default" multivariate mixed models which we term demand level 1. Examples using this package for higher demand levels are given at the bottom of the page. Not all packages allow one to carry out analyses on all organisational or demand levels. If you do not wish to read the "explained" version of the script, you can use the link to the full (annotated) script. Before running the scripts, you should:
+In this wiki, we provide and explain example scripts implementing multivariate mixed models in a number of R packages. These models are basics multivariate mixed models where random effects are assumed to stem from unstructured (i.e. full) multi-variate distributions. The models thus infer the full variance-covariance matrices for each random effect. Analyses are divided into four sections each focusing on an "organisational level" referring to the level of biological interest. If you wish to skip the "explained" version of the script, you can use the link to the full (annotated) script. Before running the scripts, you should:
 
 1) download and save the RData file to your working directory naming it "MMM_wiki_data.Rdata"
 
@@ -37,8 +37,7 @@ load("MMM_wiki_data.RData")
 Genomic data analysis
 
 ## organisational level 2
-## Quantitative genetic analysis (animal model)
-### demand level 1 (US covariance matrix)
+### Quantitative genetic analysis (animal model)
 
 `sommer` does not include built-in construction of the pedigree. We here use the package `pedigreemm` for this purpose, but - as usual in R - different approaches can be used
 
@@ -187,9 +186,7 @@ pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))
 ```
 
 ## organisational level 3
-Replicated measures taken on the level of the subject, typically individual
-
-### demand level 1
+### Replicated measures taken on the level of the subject, typically individual
 
 For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).  
 ```
@@ -281,7 +278,7 @@ produces the total (conditional on fixed effect) covariance inferred by the mode
 
 
 ## organisational level 4
-Phylogenetic analyses
+### Phylogenetic analyses
 
 
 
