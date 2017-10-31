@@ -280,7 +280,56 @@ produces the total (conditional on fixed effect) covariance inferred by the mode
 ## organisational level 4
 ### Phylogenetic analyses
 
+We consider an example based on data from supplement of Adams, D. C., 2008. Phylogenetic meta-analysis. Evolution 62: 567–572.
+In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format
 
+HADFIELD, J. D. and NAKAGAWA, S. (2010), General quantitative genetic methods for comparative biology: phylogenies, taxonomies and multi-trait models for continuous and categorical characters. Journal of Evolutionary Biology, 23: 494–508. 
+note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1.
 
+`sommer` uses the A matrix directly (and not the inverse) but does not include functions to construct an A matrix from an ultrametric phylogeny. We thus need to construct the A matrix for the phylogeney. First, we scale the ultrametric tree so the maximum length is 1 (Adams uses 100)  
+```
+phylo.nexus.adams2<-phylo.nexus.adams
+phylo.nexus.adams2$edge.length<-phylo.nexus.adams2$edge.length/100
+plot(phylo.nexus.adams2)
+axisPhylo()
+```
+above script also plots the tree.  
+We then use a function from the `ape` package to calculate the distance of the node of common ancestor of two tips to the root  
+```
+A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
+```
+We now have the A matrix for this phylogeny (again, the phylogeney needs to be ultrametric).  
 
+`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by Lynch, M., 1991. Methods for the analysis of comparative data in evolutionary biology. Evolution 45: 1065–1080. and Pagel, M., 1999. Inferring the historical patterns of biological evolution. Nature 401: 877–884. This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), which lists a large number of other models where both phylogeney and meta-analysis are combined.
+
+Model 7 (Lynch 1991, Pagel 1999) can be specified by
+```
+m7<-mmer2(Z~1, random=~g(tips), G=list(tips=A.phylo), data=Adams.data) 
+summary(m7)
+```
+which produces
+
+```
+==================================================
+    Multivariate Linear Mixed Model fit by REML    
+******************  sommer 3.1  ****************** 
+==================================================
+         logLik      AIC      BIC Method Converge
+Value -18.01741 38.03481 39.72369    MNR     TRUE
+==================================================
+Variance-Covariance components:
+            VarComp VarCompSE Zratio
+g(tips).Z-Z  0.3241    0.2549  1.271
+units.Z-Z    0.4014    0.1330  3.019
+==================================================
+Fixed effects:
+
+$Z
+          Estimate Std. Error  t value
+Intercept 0.445459  0.2439087 1.826335
+
+==================================================
+```
+
+Here, the variance across species (`g(tips.Z-Z`) is 0.324 and the residual variance (`units.Z-Z`, i.e. within-species variance) is 0.401 with a trait mean Z score (`Intercept`) of 0.44 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
 
