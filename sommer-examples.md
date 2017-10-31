@@ -298,9 +298,10 @@ We then use a function from the `ape` package to calculate the distance of the n
 ```
 A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
 ```
-We now have the A matrix for this phylogeny (again, the phylogeney needs to be ultrametric).  
+We now have the A matrix for this phylogeny (again, the phylogeny needs to be ultrametric).  
 
-`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by Lynch, M., 1991. Methods for the analysis of comparative data in evolutionary biology. Evolution 45: 1065–1080. and Pagel, M., 1999. Inferring the historical patterns of biological evolution. Nature 401: 877–884. This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), which lists a large number of other models where both phylogeney and meta-analysis are combined.
+`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by Lynch, M., 1991. Methods for the analysis of comparative data in evolutionary biology. Evolution 45: 1065–1080. and Pagel, M., 1999. Inferring the historical patterns of biological evolution. Nature 401: 877–884.  
+This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined.
 
 Model 7 (Lynch 1991, Pagel 1999) can be specified by
 ```
@@ -333,3 +334,13 @@ Intercept 0.445459  0.2439087 1.826335
 
 Here, the variance across species (`g(tips.Z-Z`) is 0.324 and the residual variance (`units.Z-Z`, i.e. within-species variance) is 0.401 with a trait mean Z score (`Intercept`) of 0.44 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
 
+The proportion of variance which is between-species variance over all variance can be calculated using the `pin()` function which allows the analyst to specify a function of the inferred (co)variances, indicating which ones by using "V" and the running number of the variances inferred as produced by `summary()`. In the example, we only have two variances as outlined above, and thus
+```
+pin(m7, propV.spec~V1/(V1+V2)) 
+```
+produces
+```
+            Estimate       SE
+propV.spec 0.4466659 0.245891
+```
+indicating that a sizeable part of the variance in the response variable occurs between species.
