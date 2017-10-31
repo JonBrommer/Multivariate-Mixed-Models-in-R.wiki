@@ -1,6 +1,20 @@
-# demand level 2 (structured covariance matrix)
+# going from UnStructured (US) to Structured matrices
 
-`sommer` function `mmer2()` has a built-in specification for a diagonal matrix structure (only variances are inferred ), called `diag`. We can use this structured covariance matrix to construct a likelihood ratio test between a multivariate model allowing additive genetic covariance and one that does not. We illustrate structures covarianca matrices based on organisational level 2 (quantitative genetic models) and this section should be used as a basis for running the script presented below.
+Our examples concern inferences of so-called unstructured (or unconstrained) covariance matrices for the random effects in the multivariate mixed models. These US matrices are a good starting and often end point for many analyses. Introducing structure in the covariance matrix is, however, not uncommon in multivariate mixed models. Packages differ in their capacity to accomodate such structures. In this wiki, we provide a very basic overview of implementation of structured covarince matrices in the different packages. We throughout illustrate structured covarianca matrices based on organisational level 2 (quantitative genetic models) and working through this section for the focal package of interest should be used as a basis for running the script presented below.
+
+## content
+[structured covariance matrices in `sommer`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-sommer)
+
+
+# structured covariance matrices in breedR
+
+# structured covariance matrices in brms
+
+# structured covariance matrices in MCMCglmm
+
+# structured covariance matrices in sommer
+
+`sommer` function `mmer2()` has a built-in specification for a diagonal matrix structure (only variances are inferred ), called `diag`. We can use this structured covariance matrix to construct a likelihood ratio test between a multivariate model allowing additive genetic covariance and one that does not. 
   
 ```
 m.biv.gen<-mmer2(cbind(BWT,TARSUS)~SEX,random=~us(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata) #unstructred covariance matrices
@@ -31,3 +45,4 @@ The above will also generalise to more than 2 traits, where the test in those ca
 The `diag` structured covariance matrix can be used also for the other random effects and dor the residual covariance matrix.
 
 `sommer` function `mmer2()` furthermore has the capacity for user-defined specification of covariance matrices using the `at`, `and` and `grp` specifications.
+
