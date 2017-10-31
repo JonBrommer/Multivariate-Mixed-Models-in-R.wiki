@@ -47,7 +47,7 @@ require(pedigreemm)
 ped <- pedigree(sire = gryphonped[,"FATHER"],dam  = gryphonped[,"MOTHER"], label= gryphonped[,"ID"])
 A<-as.matrix(getA(ped))
 ```
-The object `A` is a matrix denoting the relatedness between all individuals in the pedigree.
+The object `A` is a matrix denoting the relatedness between all individuals in the pedigree. Unlike several other implementations, `sommer` does **not** use the inverse of relatedness matrices.
 
 We can run two univariate animal models using the function `mmer2()`. This is the convenience function in `sommer` for  running multivariate mixed models using a function-style scripting. The function `mmer()` is used for lower-level specification of the multivariate mixed model equations.  
 The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is a random effect linked to the `A` matrix modeling the additive genetic effect calculated by the phenotypic resemblance across relatives (as derived from the pedigree). Note the use of `g(ANIMAL)` as a random effect signalling that the levels occurring in the random effect `ANIMAL` are found in the `A` matrix of genetic relationships between individuals
@@ -82,14 +82,12 @@ summary(m2)
 #3. units.BWT-BWT       2.962    0.4360  6.793
 #==================================================
 ```
-`sommer` produces the output for (V1) the additive genetic variance in BWT, (V2) the birth year variance and (V3) the residuals (called units). For example, we want to calculate the phenotypic variance  (sum of all variance components `V1+V2+V3`). Simply apply the `pin()` function 
+`sommer` produces the output for (V1) the additive genetic variance in BWT, (V2) the variance between birth years and (V3) the residuals (termed "units"). For example, we want to calculate the phenotypic variance  (sum of all variance components `V1+V2+V3`). Simply apply the `pin()` function 
 ```
 pin(m2, Vp.BWT~(V1+V2+V3)) #phenotypic variance conditional on fixed effects in the model
 
 ```
-The first argument to pin() is the object (model), the second the new property which can be names to 
-
-The `pin()` function is useful for all kinds of functions of inferred (co)variance components, such as for calculating heritability
+The first argument to `pin()` is the object (the model) `m1`, the second the formula for the function to be calculated may be named, as in this example. The `pin()` function is useful for all kinds of functions of inferred (co)variance components, such as for calculating heritability
 ```
 > pin(m2, h2.BWT~V2/(V1+V3))
         Estimate         SE
@@ -170,22 +168,21 @@ r.BY 0.05286878 0.2308698
 > pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
        Estimate       SE
 r.res 0.4326788 0.076037
+> # corr on the level of phenotypes
 > pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
          Estimate        SE
 r.pheno 0.3444299 0.0385446
 ```
-Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`.
+Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`. Overall, there is a clear positive phenotypic correlation between these traits.
 
-The nice feature of the `pin()` function is that it can be used for other functions of the variance components as well. For example, to sum all inferred variance components to obtain the phenotypic variance and its standard error or to infer the phenotypic correlation between `TARS` and `BWT`
-
-**THIS DOES NOW NOT WORK PROPERLY FOR COV*
+Again, the `pin()` function can be used for other functions of the variance components as well. For example, to sum all inferred variance components to obtain the phenotypic variance and its standard error or to infer the phenotypic covariance between `TARS` and `BWT`
 
 ```
 #phenotypic variances
-pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)*var(gryphondata$BWT,na.rm=T)
-pin(m.biv.gen, V.pheno.TARSUS~V3+V6+V9)*var(gryphondata$TARSUS,na.rm=T)
+pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)
+pin(m.biv.gen, V.pheno.TARSUS~V3+V6+V9)
 #phenotypic covariance
-pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))*5.6112
+pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))
 
 ```
 
@@ -203,7 +200,7 @@ where `us(trait)` specifies an unstructured covariance matrix of the same dimens
 ```
 ==================================================
     Multivariate Linear Mixed Model fit by REML    
-******************  sommer 3.0  ****************** 
+******************  sommer 3.1  ****************** 
 ==================================================
          logLik     AIC      BIC Method Converge
 Value -367.6085 739.217 748.5862    MNR     TRUE
@@ -260,11 +257,11 @@ r.res -0.08492777 0.07020048
 r.pheno 0.114404 0.05248722
 ``` 
 The multivariate mixed model has thus captured the positive and reasonably large between-subject correlation, the low residual correlation and the low resulting phenotypic correlation which was simulated.  
-Although generic, the `pin()` function works on scaled variance components. For ratios - as done above - this is not a problem as the sclaing factor cancels out. However, for other functions of variance components, the output needs to be converted back to the data scale. This is done by multiplying with the variance of the response variable in the data such that
+The `pin()` function works on all kinds of functions of variance components. We may be interested in the phenotpyic (co)variances, which are calculated as the sum of the inferred components and are thus - importantly - conditional upon the fixed effects. In other words, if fixed effects explain much of the variance in the raw data, phenotypic variance conditional upon fixed effects will be smaller. Also comparison of REML-inferred variance components across models must be interpreted carefully. In any case, the `pin()` function allows summing to obtain
 ```
 #phenotypic variances
-pin(m.biv,V.pheno.z1~V1+V4)*var(df.z$z1)
-pin(m.biv,V.pheno.z2~V3+V6)*var(df.z$z2)
+pin(m.biv,V.pheno.z1~V1+V4)
+pin(m.biv,V.pheno.z2~V3+V6)
 ```
 produces the total (conditional on fixed effect) variances inferred by the model and its s.e.
 
@@ -274,6 +271,14 @@ V.pheno.z1 8.202887 0.608833
            Estimate        SE
 V.pheno.z2 7.997842 0.6070378
 ``` 
+
+and
+```
+#phenotypic covariances
+pin(m.biv,C.pheno.z1.z2~V2+V5)
+```
+produces the total (conditional on fixed effect) covariance inferred by the model and its s.e.
+
 
 ## organisational level 4
 Phylogenetic analyses
