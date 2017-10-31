@@ -82,19 +82,14 @@ summary(m2)
 #3. units.BWT-BWT       2.962    0.4360  6.793
 #==================================================
 ```
-`sommer` produces the output for (V1) the additive genetic variance in BWT, (V2) the birth year variance and (V3) the residuals (called units). For example, we want to calculate the phenotypic variance  (sum of all variance components `V1+V2+V3`). Simply applying the `pin()` function is - in this case - not sufficient because the result is given on the scaled-variance scale.
+`sommer` produces the output for (V1) the additive genetic variance in BWT, (V2) the birth year variance and (V3) the residuals (called units). For example, we want to calculate the phenotypic variance  (sum of all variance components `V1+V2+V3`). Simply apply the `pin()` function 
 ```
-pin(m2, Vp.BWT~(V1+V2+V3)) #not correct
-        Estimate         SE
-Vp.BWT 0.9728514 0.06530932
+pin(m2, Vp.BWT~(V1+V2+V3)) #phenotypic variance conditional on fixed effects in the model
+
 ```
-We need to transform it back to the data scale, which is done by multiplication of the scaled estimate and the variance in the measures
-```
-> pin(m2, Vp.BWT~(V1+V2+V3))*var(gryphondata$BWT,na.rm=T) #correct: re-scale to data scale 
-       Estimate        SE
-Vp.BWT 7.034651 0.4722492
-```
-When calculating ratios the back-scaling is canceled out, so when calculating heritability, it is sufficient to specify
+The first argument to pin() is the object (model), the second the new property which can be names to 
+
+The `pin()` function is useful for all kinds of functions of inferred (co)variance components, such as for calculating heritability
 ```
 > pin(m2, h2.BWT~V2/(V1+V3))
         Estimate         SE
