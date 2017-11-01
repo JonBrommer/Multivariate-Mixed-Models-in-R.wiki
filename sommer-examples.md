@@ -88,9 +88,12 @@ pin(m2, Vp.BWT~(V1+V2+V3)) #phenotypic variance conditional on fixed effects in 
 ```
 The first argument to `pin()` is the object (the model) `m1`, the second the formula for the function to be calculated may be named, as in this example. The `pin()` function is useful for all kinds of functions of inferred (co)variance components, such as for calculating heritability
 ```
-> pin(m2, h2.BWT~V2/(V1+V3))
+pin(m2, h2.BWT~V2/(V1+V2+V3))
+```
+which returns
+```
         Estimate         SE
-h2.BWT 0.2127882 0.06462043
+h2.BWT 0.1754538 0.04393391
 ```
 
 
