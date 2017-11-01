@@ -284,12 +284,12 @@ produces the total (conditional on fixed effect) covariance inferred by the mode
 ### Phylogenetic analyses
 
 We consider an example based on data from supplement of Adams, D. C., 2008. Phylogenetic meta-analysis. Evolution 62: 567–572.
-In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format
+In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. sommer does not include functions to converts and fit a phylogeney, but the package is flexible in allowing user-defined relationship matrices to be included in models. We thus need to construct the relationship matrix for the phylogeny considered.
 
 HADFIELD, J. D. and NAKAGAWA, S. (2010), General quantitative genetic methods for comparative biology: phylogenies, taxonomies and multi-trait models for continuous and categorical characters. Journal of Evolutionary Biology, 23: 494–508. 
-note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1.
+note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
 
-`sommer` uses the A matrix directly (and not the inverse) but does not include functions to construct an A matrix from an ultrametric phylogeny. We thus need to construct the A matrix for the phylogeney. First, we scale the ultrametric tree so the maximum length is 1 (Adams uses 100)  
+`sommer` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeney. First, we scale the ultrametric tree so the maximum length is 1 (Adams uses 100)  
 ```
 phylo.nexus.adams2<-phylo.nexus.adams
 phylo.nexus.adams2$edge.length<-phylo.nexus.adams2$edge.length/100
@@ -304,7 +304,7 @@ A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
 We now have the A matrix for this phylogeny (again, the phylogeny needs to be ultrametric).  
 
 `sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by Lynch, M., 1991. Methods for the analysis of comparative data in evolutionary biology. Evolution 45: 1065–1080. and Pagel, M., 1999. Inferring the historical patterns of biological evolution. Nature 401: 877–884.  
-This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined.
+This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. These models can hence not be fitted in `sommer` at present.
 
 Model 7 (Lynch 1991, Pagel 1999) can be specified by
 ```
@@ -399,7 +399,7 @@ pin(m7.biv, corr.res.Z1.Z2~V5/sqrt(V4*V6))
 #overall (phenotypic)
 pin(m7.biv, corr.pheno.Z1.Z2~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
 ```
-The latter lines produces
+The latter lines produces the output:
 ```
 > #between species
 > pin(m7.biv, corr.spec.Z1.Z2~V2/sqrt(V1*V3))
@@ -414,7 +414,7 @@ corr.res.Z1.Z2 -0.1424199 0.2024128
                     Estimate        SE
 corr.pheno.Z1.Z2 -0.08287722 0.1752606
 ```
-Thus, in this (simulated) example, there is clearly large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
 
 
 
