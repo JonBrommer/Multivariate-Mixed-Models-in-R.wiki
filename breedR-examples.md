@@ -36,12 +36,14 @@ load("MMM_wiki_data.RData")
 ```
 
 ## organisational level 1
-Genomic data analysis
+### Genomic data analysis
+
+`breedR` does not allow analysis of genomic data
 
 ## organisational level 2
 ### Quantitative genetic analysis (animal model)
 
-`breedR` does not include built-in construction of the pedigree. Unlike the other packages, the pedigree in breedR consists in a 3 column dataframe or matrix in which individual codes are numbers, with the parents' codes smaller than the their offsprings'. Below is a function which converts a "classical" pedigree into a format that can be used in breedR
+`breedR` does not include built-in construction of the pedigree. Unlike the other packages, the pedigree in breedR consists in a 3 column dataframe or matrix in which individual codes are numbers, with the parents' codes smaller than the their offsprings'. Thus, alphanumeric ID codes (A001, A002,...) are not allowed. Below is a function which converts a "classical" pedigree into a format that can be used in breedR
 
 ```
 #This function converts factorial IDS to numbers, smaller numbers for parents than for offspring
@@ -88,7 +90,7 @@ convert.pedigree<-function(data, ped, ANIMAL, FATHER, MOHER){
  
 }
 ```
-This function can be used to transform individual identitites in the `gryphondata` and `gryphonped`
+This function can be used to transform individual identitites in `gryphondata` and `gryphonped`
 
 ```
 names(gryphonped)[1]<-c("ANIMAL")
@@ -99,7 +101,7 @@ data<-converted$datacodes
 
 In the file containing phenotypic data, there are two columns for the individual identity: `code` is the numerical identity of the individual that can be linked to the pedigree and used to estimate additive genetic variance whereas `ANIMAL` (the original individual identity) is a factor that can be used for estimating individual variance or permanent environment variance.
 
-We can run two univariate animal models using the function `remlf90()`. This is the convenience function in `breedR` for  running multivariate mixed models using a function-style scripting. The function `remlf90()` is used for lower-level specification of the multivariate mixed model equations. The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model (`m2`) also includes additive genetic effects with the individuals'identity or "code" linking phenotypic data to the pedigree.
+We can run two univariate animal models using the function `remlf90()` which is the function in `breedR` for  running (multivariate) mixed models using a function-style scripting. The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model (`m2`) also includes additive genetic effects with the individuals'identity or "code" linking phenotypic data to the pedigree.
 
 ```
 #set to factors
@@ -130,7 +132,7 @@ m2 <-
 
 summary(m2)
 ```
-A likelihood ratio test (LRT) can performed to compare both models assuming that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions, because the test is performed at the boundary of the parameters space (variances cannot be negative). In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom ([Self & Liang 1987](http://www.stat.cmu.edu/~brian/763/week06/papers/self-liang-1987.pdf)). The probability (_p_) value for such a test between the models implemented above is
+A likelihood ratio test (LRT) can be performed to compare both models assuming that twice the absolute difference in log-likelihood between models is tested against a chi-square distribution with 1 degree of freedom. Another school of thought is that the degrees of freedom for testing a non-zero variance component is in fact a mixture of multiple chi-square distributions, because the test is performed at the boundary of the parameters space (variances cannot be negative). In this case, this mixture would be a chi-square distribution with 1 and a chi-square distribution with 0 degrees of freedom ([Self & Liang 1987](http://www.stat.cmu.edu/~brian/763/week06/papers/self-liang-1987.pdf)). The probability (_p_) value for such a test between the models implemented above is
 
 ```
 (1-pchisq(m1$fit$`-2logL`-m2$fit$`-2logL`, 0))/2
@@ -161,11 +163,10 @@ Fixed effects:
 Intercept 7.6825 0.2338
 ```
 
-Estimates of the other variance components divided by the phenotypic variance and their standard error are not provided and there is currently no pin function available for this package.
-
+Estimates of the other variance components divided by the phenotypic variance and their standard error are not provided and there is currently no function available in `breedR` allowing further processing of the inferred (co)variances. 
 
 ### multivariate mixed model
-We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic and birth year levels. Because the model does not converge in this example, we need to specify initial values `initial_covs` for the covariance matrices. This is done as follows:
+We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic and birth year levels. Because the model does not converge using the default initial values in this example, we need to specify initial values `initial_covs` for the covariance matrices. This is done as follows:
 
 ```
 #Set initial values
@@ -237,7 +238,7 @@ BWT    1.23790 0.13863
 TARSUS 0.13863 3.03080
 ```
 
-Whereas the correlations can be obtained using `cov2cor()`:
+Using these covariance matrices, the correlations can be obtained using `cov2cor()`:
 ```
 > cov2cor(m.biv.gen$var[["genetic", "Estimated variances"]])
               direct.BWT direct.TARSUS
@@ -254,7 +255,7 @@ TARSUS 0.4877662 1.0000000
 BWT    1.00000000 0.07157079
 TARSUS 0.07157079 1.00000000
 ```
-Because of the absence of pin function, standard errors of correlations on are not available on any level.
+Because of the absence of a function for further processing of the uncertainty of functions of inferred (co)variances, `breedR` does not readily allow calculation of standard errors of correlations or of other functions of inferred (co)variances. Thus, only these point estimates are readily obtainable.
 
 
 ## organisational level 3
@@ -301,7 +302,7 @@ z1  5.64230 -0.44782
 z2 -0.44782  4.92770
 ```
 
-Whereas the correlations can be obtained using `cov2cor()`:
+and the correlations can be obtained from these matrices using the function `cov2cor()`:
 ```
 > cov2cor(model.biv$var[["ID", "Estimated variances"]])
           z1        z2
@@ -314,6 +315,7 @@ z1  1.00000000 -0.08492846
 z2 -0.08492846  1.00000000
 ```
 
+where the correlations are in the off-diagonal. Clearly, the model infers a positive correlation on the between-individual `ID` level and a low residual correlation, as simulated. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for between-individual and residual covariances. As breedR currently has no function for further processing of uncertainty of function of inferred (co)variances the standard error around these point estimates cannot be readily obtained.
 
 ## organisational level 4
 
