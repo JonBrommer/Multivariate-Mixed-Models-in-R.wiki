@@ -1,8 +1,9 @@
 # going from UnStructured (US) to Structured matrices
 
-Our examples concern inferences of so-called unstructured (or unconstrained) covariance matrices for the random effects in the multivariate mixed models. These US matrices are a good starting and often end point for many analyses. Introducing structure in the covariance matrix is, however, not uncommon in multivariate mixed models. Packages differ in their capacity to accomodate such structures. In this wiki, we provide a very basic overview of implementation of structured covarince matrices in the different packages. We throughout illustrate structured covarianca matrices based on organisational level 2 (quantitative genetic models) and working through this section for the focal package of interest should be used as a basis for running the script presented below.
+Our examples concern inferences of so-called unstructured (or unconstrained) covariance matrices for the random effects in the multivariate mixed models. These US matrices are a good starting and often end point for many analyses. Introducing structure in the covariance matrix is, however, not uncommon in multivariate mixed models. Packages differ in their capacity to accomodate such structures. In this wiki, we provide a very basic overview of implementation of structured covariance matrices in the different packages. We throughout illustrate structured covariance matrices based on organisational level 2 (quantitative genetic models) and working through this section for the focal package of interest should be used as a basis for running the script presented below.
 
 ## content
+[structured covariance matrices in `breedR`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-breedR)
 [structured covariance matrices in `sommer`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-sommer)
 
 
