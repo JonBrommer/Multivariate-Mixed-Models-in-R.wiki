@@ -26,12 +26,12 @@ In this wiki, we provide and explain example scripts implementing multivariate m
 
 [download MMM_wiki_data.Rdata](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/data/MMM_wiki_data.RData)
 
-2) Install the package "sommer"
-`install.packages(sommer)`
+2) Install the package "breedR"
+`install.packages(breedR)`
 
 3) Include at the start of your script the following lines of code
 ```
-require(sommer)
+require(breedR)
 load("MMM_wiki_data.RData")
 ```
 
@@ -45,9 +45,6 @@ Genomic data analysis
 
 ```
 #This function converts factorial IDS to numbers, smaller numbers for parents, higher for offspring
-
-library(breedR)
-
 #ID needs to have similar names in pedigree and data files
 
 convert.pedigree<-function(data, ped, ANIMAL, FATHER, MOHER){
