@@ -165,3 +165,168 @@ Intercept 7.6825 0.2338
 ```
 
 Estimates of the other variance components divided by the phenotypic variance and their standard error are not provided and there is currently no pin function available for this package.
+
+
+### multivariate mixed model
+We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic and birth year levels. Because the model does not converge in this example, we need to specify initial values for the covariance matrices. This is done as follows:
+
+```
+#Set initial values
+
+initial_covs <- list(
+  genetic = matrix(c(3, 2, 2, 7), nrow = 2),
+  residual = matrix(c(3, 3, 3, 17), nrow = 2),
+  BYEAR = matrix(c(2, 1, 1, 2), nrow = 2))
+
+#Run the bivariate model
+m.biv.gen <-
+  remlf90(
+    fixed = cbind(BWT,TARSUS) ~ 1,
+    random= ~BYEAR,
+    genetic = list(
+      model = 'add_animal',
+      pedigree = pedigree,
+      id = "code",
+      var.ini = initial_covs$genetic),
+    data = data,
+    var.ini = list(residual = initial_covs$residual, BYEAR= initial_covs$BYEAR)
+  )
+summary(m.biv.gen)
+```
+The model above specifies unstructured covariance matrices on all levels (additive genetic, birth-year and residuals). The initial values are specified separately for the additive genetic level and the other levels. 
+ 
+The summary output produces, among others, the full list of the variances and covariances inferred with their standard error and the heritabilities of both traits.
+
+```
+> summary(m.biv.gen)
+Formula: cbind(BWT, TARSUS) ~ 0 + Intercept + BYEAR + pedigree 
+   Data: data 
+  AIC  BIC logLik
+ 7169 7229  -3572
+
+Parameters of special components:
+
+
+Variance components:
+                                         Estimated variances   S.E.
+BYEAR.BWT                                             1.2379 0.3622
+BYEAR.BWT_BYEAR.TARSUS                                0.1386 0.4417
+BYEAR.TARSUS                                          3.0308 1.0613
+genetic.direct.BWT                                    2.7841 0.5091
+genetic.direct.BWT_genetic.direct.TARSUS              2.1806 0.9211
+genetic.direct.TARSUS                                11.2420 2.7195
+Residual.BWT                                          3.0030 0.4155
+Residual.BWT_Residual.TARSUS                          3.3208 0.7800
+Residual.TARSUS                                      15.4350 2.3478
+
+                    Estimate    S.E.
+Heritability:BWT      0.3954 0.06672
+Heritability:TARSUS   0.3786 0.08500
+
+Fixed effects:
+                   value   s.e.
+Intercept.BWT     7.6886 0.2335
+Intercept.TARSUS 20.5421 0.4172
+```
+
+The variance-covariance matrix for each level can be obtained by running:
+```
+>m.biv.gen$var[["genetic", "Estimated variances"]]
+              direct.BWT direct.TARSUS
+direct.BWT        2.7841        2.1806
+direct.TARSUS     2.1806       11.2420
+
+> m.biv.gen$var[["Residual", "Estimated variances"]]
+          BWT  TARSUS
+BWT    3.0030  3.3208
+TARSUS 3.3208 15.4350
+
+> m.biv.gen$var[["BYEAR", "Estimated variances"]]
+           BWT  TARSUS
+BWT    1.23790 0.13863
+TARSUS 0.13863 3.03080
+```
+
+Whereas the correlations can be obtained using `cov2cor()`:
+```
+> cov2cor(m.biv.gen$var[["genetic", "Estimated variances"]])
+              direct.BWT direct.TARSUS
+direct.BWT      1.000000      0.389773
+direct.TARSUS   0.389773      1.000000
+
+> cov2cor(m.biv.gen$var[["Residual", "Estimated variances"]])
+             BWT    TARSUS
+BWT    1.0000000 0.4877662
+TARSUS 0.4877662 1.0000000
+
+> cov2cor(m.biv.genv$var[["BYEAR", "Estimated variances"]])
+              BWT     TARSUS
+BWT    1.00000000 0.07157079
+TARSUS 0.07157079 1.00000000
+```
+Because of the absence of pin function, standard errors of correlations on are not available on any level.
+
+
+## organisational level 3
+### Replicated measures taken on the level of the subject, typically individual
+
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. breedR can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).
+
+```
+model.biv <-
+  remlf90(
+    fixed = cbind(z1,z2) ~ 1,
+    random= ~ID,
+    genetic= NULL,
+    data = df.z)
+```
+Where the variance-covariance matrix is estimated on the `ID` and residual levels while `genetic` effects are specified as `NULL`. `summary(model.biv)` produces the output:
+
+```
+Formula: cbind(z1, z2) ~ 0 + Intercept + ID 
+   Data: df.z 
+  AIC  BIC logLik
+ 3165 3197  -1574
+
+Parameters of special components:
+
+Variance components:
+                        Estimated variances   S.E.
+ID.z1                                2.5606 0.6088
+ID.z1_ID.z2                          1.3745 0.4374
+ID.z2                                3.0701 0.6070
+Residual.z1                          5.6423 0.5642
+Residual.z1_Residual.z2             -0.4478 0.3742
+Residual.z2                          4.9277 0.4928
+
+Fixed effects:
+                value   s.e.
+Intercept.z1 0.054506 0.1640
+Intercept.z2 0.075636 0.1663
+```
+
+The variance-covariance matrix for each level can be obtained by running:
+```
+> model.biv.ind$var[["ID", "Estimated variances"]]
+       z1     z2
+z1 2.5606 1.3745
+z2 1.3745 3.0701
+
+> model.biv.ind$var[["Residual", "Estimated variances"]]
+         z1       z2
+z1  5.64230 -0.44782
+z2 -0.44782  4.92770
+```
+
+Whereas the correlations can be obtained using `cov2cor()`:
+```
+> cov2cor(model.biv.ind$var[["ID", "Estimated variances"]])
+          z1        z2
+z1 1.0000000 0.4902274
+z2 0.4902274 1.0000000
+
+> cov2cor(model.biv.ind$var[["Residual", "Estimated variances"]])
+            z1          z2
+z1  1.00000000 -0.08492846
+z2 -0.08492846  1.00000000
+```
