@@ -8,6 +8,63 @@ Our examples concern inferences of so-called unstructured (or unconstrained) cov
 
 # structured covariance matrices in breedR
 
+In breedR, any covariance term can be set to zero using initial values as follows:
+
+```
+#Set some initial values of the covariance matrix to zero . 
+
+initial_covs <- list(
+  genetic = matrix(c(3, 0, 0, 7), nrow = 2),
+  residual = matrix(c(3, 3, 3, 17), nrow = 2),
+  BYEAR = matrix(c(2, 1, 1, 2), nrow = 2))
+
+#Run the model
+
+m.biv.gen.diag <-
+  remlf90(
+    fixed = cbind(BWT,TARSUS) ~ 1,
+    random= ~BYEAR,
+    genetic = list(
+      model = 'add_animal',
+      pedigree = pedigree,
+      id = "code",
+      var.ini = initial_covs$genetic),
+    data = data,
+    var.ini = list(residual = initial_covs$residual, BYEAR= initial_covs$BYEAR)
+  )
+```
+The output of `summary(m.biv.gen.diag)` gives:
+```
+Formula: cbind(BWT, TARSUS) ~ 0 + Intercept + BYEAR + pedigree 
+   Data: data 
+  AIC  BIC logLik
+ 7172 7221  -3576
+
+Parameters of special components:
+
+Variance components:
+                                         Estimated variances   S.E.
+BYEAR.BWT                                             1.2525 0.3659
+BYEAR.BWT_BYEAR.TARSUS                                0.1558 0.4465
+BYEAR.TARSUS                                          3.0652 1.0739
+genetic.direct.BWT                                    2.1659 0.4104
+genetic.direct.BWT_genetic.direct.TARSUS              0.0000 0.0000
+genetic.direct.TARSUS                                 7.6529 2.1143
+Residual.BWT                                          3.5048 0.3778
+Residual.BWT_Residual.TARSUS                          4.9541 0.4735
+Residual.TARSUS                                      18.4670 2.1101
+
+                    Estimate    S.E.
+Heritability:BWT      0.3124 0.05760
+Heritability:TARSUS   0.2619 0.06995
+
+Fixed effects:
+                   value   s.e.
+Intercept.BWT     7.6684 0.2302
+Intercept.TARSUS 20.3974 0.4041
+```
+
+
 # structured covariance matrices in brms
 
 # structured covariance matrices in MCMCglmm
