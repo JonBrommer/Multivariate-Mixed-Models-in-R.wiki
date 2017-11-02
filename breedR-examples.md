@@ -277,7 +277,7 @@ Because of the absence of a function for further processing of the uncertainty o
 ## organisational level 3
 ### Replicated measures taken on the level of the subject, typically individual
 
-For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. breedR can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. breedR can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started)).
 
 ```
 model.biv <-
@@ -331,7 +331,7 @@ z1  1.00000000 -0.08492846
 z2 -0.08492846  1.00000000
 ```
 
-where the correlations are in the off-diagonal. Clearly, the model infers a positive correlation on the between-individual `ID` level and a low residual correlation, as simulated. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for between-individual and residual covariances.
+where the correlations are in the off-diagonal. Clearly, the model infers a positive correlation on the between-individual `ID` level and a low `Residual `correlation, as simulated. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for between-individual and residual covariances.
 ```
 > model.biv$var[["ID", "Estimated variances"]] +model.biv$var[["Residual", "Estimated variances"]]
         z1      z2
