@@ -168,7 +168,7 @@ Estimates of the other variance components divided by the phenotypic variance an
 
 
 ### multivariate mixed model
-We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic and birth year levels. Because the model does not converge in this example, we need to specify initial values for the covariance matrices. This is done as follows:
+We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic and birth year levels. Because the model does not converge in this example, we need to specify initial values `initial_covs` for the covariance matrices. This is done as follows:
 
 ```
 #Set initial values
@@ -307,12 +307,12 @@ Intercept.z2 0.075636 0.1663
 
 The variance-covariance matrix for each level can be obtained by running:
 ```
-> model.biv.ind$var[["ID", "Estimated variances"]]
+> model.biv$var[["ID", "Estimated variances"]]
        z1     z2
 z1 2.5606 1.3745
 z2 1.3745 3.0701
 
-> model.biv.ind$var[["Residual", "Estimated variances"]]
+> model.biv$var[["Residual", "Estimated variances"]]
          z1       z2
 z1  5.64230 -0.44782
 z2 -0.44782  4.92770
@@ -320,12 +320,12 @@ z2 -0.44782  4.92770
 
 Whereas the correlations can be obtained using `cov2cor()`:
 ```
-> cov2cor(model.biv.ind$var[["ID", "Estimated variances"]])
+> cov2cor(model.biv$var[["ID", "Estimated variances"]])
           z1        z2
 z1 1.0000000 0.4902274
 z2 0.4902274 1.0000000
 
-> cov2cor(model.biv.ind$var[["Residual", "Estimated variances"]])
+> cov2cor(model.biv$var[["Residual", "Estimated variances"]])
             z1          z2
 z1  1.00000000 -0.08492846
 z2 -0.08492846  1.00000000
