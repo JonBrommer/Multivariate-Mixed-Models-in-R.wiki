@@ -8,7 +8,7 @@ Our examples concern inferences of so-called unstructured (or unconstrained) cov
 
 # structured covariance matrices in breedR
 
-In breedR, any covariance term can be set to zero using initial values as follows:
+In breedR, any covariance term (in this example, the genetic covariance between `TARSUS` and `BWT`) can be set to zero using initial values:
 
 ```
 #Set some initial values of the covariance matrix to zero . 
@@ -33,15 +33,8 @@ m.biv.gen.diag <-
     var.ini = list(residual = initial_covs$residual, BYEAR= initial_covs$BYEAR)
   )
 ```
-The output of `summary(m.biv.gen.diag)` gives:
+ `summary(m.biv.gen.diag)` produces:
 ```
-Formula: cbind(BWT, TARSUS) ~ 0 + Intercept + BYEAR + pedigree 
-   Data: data 
-  AIC  BIC logLik
- 7172 7221  -3576
-
-Parameters of special components:
-
 Variance components:
                                          Estimated variances   S.E.
 BYEAR.BWT                                             1.2525 0.3659
@@ -53,17 +46,8 @@ genetic.direct.TARSUS                                 7.6529 2.1143
 Residual.BWT                                          3.5048 0.3778
 Residual.BWT_Residual.TARSUS                          4.9541 0.4735
 Residual.TARSUS                                      18.4670 2.1101
-
-                    Estimate    S.E.
-Heritability:BWT      0.3124 0.05760
-Heritability:TARSUS   0.2619 0.06995
-
-Fixed effects:
-                   value   s.e.
-Intercept.BWT     7.6684 0.2302
-Intercept.TARSUS 20.3974 0.4041
 ```
-
+Where the covariance between `TARSUS` and `BWT` on the genetic level is set to 0 and therefore not estimated.
 This model can then be compared using a likelihood ratio test (LRT) with one degree of freedom with `m.biv.gen `, a model in which the [covariance matrix is unstructured](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-2)
 ```
 (1-pchisq(m-biv.gen. diag$fit$`-2logL`-m.biv.gen$fit$`-2logL`, 1))
