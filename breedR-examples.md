@@ -255,6 +255,22 @@ TARSUS 0.4877662 1.0000000
 BWT    1.00000000 0.07157079
 TARSUS 0.07157079 1.00000000
 ```
+where the correlations are in the off-diagonal. Gryphons thus have a positive genetic correlation between `TARS `and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS `do not also have a large value for `BWT`. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for the `genetic`, `Residual `and `BYEAR `levels. Overall, there is a clear positive phenotypic correlation between these traits.
+
+```
+> m.biv.gen$var[["genetic", "Estimated variances"]]+m.biv.gen$var[["Residual", "Estimated variances"]]+m.biv.gen$var[["BYEAR", "Estimated variances"]]
+
+              direct.BWT direct.TARSUS
+direct.BWT       7.02500       5.64003
+direct.TARSUS    5.64003      29.70780
+
+> cov2cor(m.biv.gen$var[["BYEAR", "Estimated variances"]]+m.biv.gen$var[["Residual", "Estimated variances"]]+m.biv.gen$var[["genetic", "Estimated variances"]])
+
+             BWT    TARSUS
+BWT    1.0000000 0.3904119
+TARSUS 0.3904119 1.0000000
+
+```
 Because of the absence of a function for further processing of the uncertainty of functions of inferred (co)variances, `breedR` does not readily allow calculation of standard errors of correlations or of other functions of inferred (co)variances. Thus, only these point estimates are readily obtainable.
 
 
@@ -315,8 +331,21 @@ z1  1.00000000 -0.08492846
 z2 -0.08492846  1.00000000
 ```
 
-where the correlations are in the off-diagonal. Clearly, the model infers a positive correlation on the between-individual `ID` level and a low residual correlation, as simulated. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for between-individual and residual covariances. As breedR currently has no function for further processing of uncertainty of function of inferred (co)variances the standard error around these point estimates cannot be readily obtained.
+where the correlations are in the off-diagonal. Clearly, the model infers a positive correlation on the between-individual `ID` level and a low residual correlation, as simulated. Point estimates for the phenotypic covariance and correlation can be obtained by summing up the matrices for between-individual and residual covariances.
+```
+> model.biv$var[["ID", "Estimated variances"]] +model.biv$var[["Residual", "Estimated variances"]]
+        z1      z2
+z1 8.20290 0.92668
+z2 0.92668 7.99780
+
+> cov2cor(model.biv$var[["ID", "Estimated variances"]] +model.biv$var[["Residual", "Estimated variances"]])
+          z1        z2
+z1 1.0000000 0.1144092
+z2 0.1144092 1.0000000
+```
+
+As breedR currently has no function for further processing of uncertainty of function of inferred (co)variances the standard error around these point estimates cannot be readily obtained.
 
 ## organisational level 4
 
-Phylogenetic analyses
+`breedR` does not allow performing phylogenetic analyses
