@@ -283,11 +283,10 @@ produces the total (conditional on fixed effect) covariance inferred by the mode
 ## organisational level 4
 ### Phylogenetic analyses
 
-We consider an example based on data from supplement of Adams, D. C., 2008. Phylogenetic meta-analysis. Evolution 62: 567–572.
+We consider an example based on data from supplement of [Adams (2008)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.2007.00314.x/full).
 In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. sommer does not include functions to converts and fit a phylogeney, but the package is flexible in allowing user-defined relationship matrices to be included in models. We thus need to construct the relationship matrix for the phylogeny considered.
 
-HADFIELD, J. D. and NAKAGAWA, S. (2010), General quantitative genetic methods for comparative biology: phylogenies, taxonomies and multi-trait models for continuous and categorical characters. Journal of Evolutionary Biology, 23: 494–508. 
-note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
+[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
 
 `sommer` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeney. First, we scale the ultrametric tree so the maximum length is 1 (Adams uses 100)  
 ```
@@ -303,7 +302,7 @@ A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
 ```
 We now have the A matrix for this phylogeny (again, the phylogeny needs to be ultrametric).  
 
-`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by Lynch, M., 1991. Methods for the analysis of comparative data in evolutionary biology. Evolution 45: 1065–1080. and Pagel, M., 1999. Inferring the historical patterns of biological evolution. Nature 401: 877–884.  
+`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
 This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. These models can hence not be fitted in `sommer` at present.
 
 Model 7 (Lynch 1991, Pagel 1999) can be specified by
