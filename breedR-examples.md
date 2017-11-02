@@ -7,15 +7,15 @@ _Author_: Facundo Muñoz
 # Example scripts for analyses on different organisational levels
 
 
-[before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#before-getting-started)
+[before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#before-getting-started)
 
-[organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-1)
+[organisational level 1: genomic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-1)
 
-[organisational level 2: quantitative genetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-2)
+[organisational level 2: quantitative genetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-2)
 
-[organisational level 3: individual](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-3)
+[organisational level 3: individual](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-3)
 
-[organisational level 4: phylogenetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer-examples#organisational-level-4)
+[organisational level 4: phylogenetic](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-4)
 
 
 ## before getting started
