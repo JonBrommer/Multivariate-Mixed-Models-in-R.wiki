@@ -64,6 +64,10 @@ Intercept.BWT     7.6684 0.2302
 Intercept.TARSUS 20.3974 0.4041
 ```
 
+This model can then be compared using a likelihood ratio test (LRT) with one degree of freedom with `m.biv.gen `, a model in which the [covariance matrix is unstructured](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/breedR-examples#organisational-level-2)
+```
+(1-pchisq(m-biv.gen. diag$fit$`-2logL`-m.biv.gen$fit$`-2logL`, 1))
+```
 
 # structured covariance matrices in brms
 
