@@ -44,8 +44,8 @@ Genomic data analysis
 `breedR` does not include built-in construction of the pedigree. Unlike the other packages, the pedigree in breedR consists in a 3 column dataframe or matrix in which individual codes are numbers, with the parents' codes smaller than the their offsprings'. Below is a function which converts a "classical" pedigree into a format that can be used in breedR
 
 ```
-#This function converts factorial IDS to numbers, smaller numbers for parents, higher for offspring
-#ID needs to have similar names in pedigree and data files
+#This function converts factorial IDS to numbers, smaller numbers for parents than for offspring
+#These IDs link the pedigree to the phenotypic data 
 
 convert.pedigree<-function(data, ped, ANIMAL, FATHER, MOHER){
   
@@ -196,13 +196,6 @@ The summary output produces, among others, the full list of the variances and co
 
 ```
 > summary(m.biv.gen)
-Formula: cbind(BWT, TARSUS) ~ 0 + Intercept + BYEAR + pedigree 
-   Data: data 
-  AIC  BIC logLik
- 7169 7229  -3572
-
-Parameters of special components:
-
 
 Variance components:
                                          Estimated variances   S.E.
@@ -277,16 +270,9 @@ model.biv <-
     genetic= NULL,
     data = df.z)
 ```
-Where the variance-covariance matrix is estimated on the `ID` and residual levels while `genetic` effects are specified as `NULL`. `summary(model.biv)` produces the output:
+Where the variance-covariance matrix is estimated on the `ID` and residual levels while `genetic` effects are specified as `NULL`. `summary(model.biv)` produces:
 
 ```
-Formula: cbind(z1, z2) ~ 0 + Intercept + ID 
-   Data: df.z 
-  AIC  BIC logLik
- 3165 3197  -1574
-
-Parameters of special components:
-
 Variance components:
                         Estimated variances   S.E.
 ID.z1                                2.5606 0.6088
