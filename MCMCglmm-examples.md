@@ -108,7 +108,7 @@ Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’
 plot(m2$VCV)
 ``` 
 
-![Trace and density plot of posteriors of MCMCglmm model m2](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/m2_output.emf)
+![Trace and density plot of posteriors of MCMCglmm model m2](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/m2_output.png)
 
 The posteriors can be used directly to calculate the phenotypic variance  (sum of all variance components). `m2$VCV` hold the posterior values for each of the variance components column wise. We can thus first define a new mcmc object for the posteriors of the sum of these variance components (which is the phenotypic variance) and use MCMCglmm built-in functions to calculate the posterior mode and Highest Posterior Density Interval, which are the point estimate and 95% credible interval respectively. 
  
