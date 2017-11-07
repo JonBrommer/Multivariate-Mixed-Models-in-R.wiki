@@ -107,6 +107,9 @@ Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’
 ```
 plot(m2$VCV)
 ``` 
+
+![Trace and density plot of posteriors of MCMCglmm model m2](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/m2_output.emf)
+
 The posteriors can be used directly to calculate the phenotypic variance  (sum of all variance components). `m2$VCV` hold the posterior values for each of the variance components column wise. We can thus first define a new mcmc object for the posteriors of the sum of these variance components (which is the phenotypic variance) and use MCMCglmm built-in functions to calculate the posterior mode and Highest Posterior Density Interval, which are the point estimate and 95% credible interval respectively. 
  
 ```
@@ -142,92 +145,104 @@ Thus, the heritability is estimated at approximately 40%, lying with 95% probabi
 We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`ANIMAL`) and birth year (`BYEAR`) levels. This is done as follows:
 
 ```
-m.biv.gen<-mmer2(cbind(BWT,TARSUS)~1,random=~us(trait):g(ANIMAL)+us(trait):BYEAR, G=list(ANIMAL=A),rcov = ~ us(trait):units,data=gryphondata)
+m.biv.gen<-MCMCglmm(cbind(BWT,TARSUS)~trait,random=~us(trait):ANIMAL+us(trait):BYEAR, ginverse=list(ANIMAL=Ainv),rcov = ~ us(trait):units,family=c("gaussian","gaussian"),data=gryphondata)
 summary(m.biv.gen)
 ```
-where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits considered (here 2 x 2). Thus, the model above specifies unstructured covariance matrices on all levels (additive genetic, birth-year and residuals).  
-The summary output produces, among others, the full list of the variances and covariances inferred with their standard error and Z ratio (estimate divided by SE; if above 2 can be taken as providing support for being non-zero)
+where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits considered (here 2 x 2). Thus, the model above specifies unstructured covariance matrices on all levels (additive genetic, birth-year and residuals). Trait-specific means are also included by fitting trait as fixed effect. Again, we did not here specify the priors but in general it is a good idea to specify priors.   
+The summary output produces, among others, the full list of the variances and covariances
 
 ```
-==================================================
-    Multivariate Linear Mixed Model fit by REML    
-******************  sommer 3.0  ****************** 
-==================================================
-        logLik      AIC      BIC Method Converge
-Value -661.579 1327.158 1338.044    MNR     TRUE
-==================================================
-Variance-Covariance components:
-                         VarComp VarCompSE Zratio
-g(ANIMAL).BWT-BWT        2.76955    0.5346 5.1808
-g(ANIMAL).BWT-TARSUS     1.49218    0.7564 1.9729
-g(ANIMAL).TARSUS-TARSUS  7.13805    1.8675 3.8223
-BYEAR.BWT-BWT            1.24039    0.3684 3.3666
-BYEAR.BWT-TARSUS         0.08291    0.3663 0.2264
-BYEAR.TARSUS-TARSUS      1.98210    0.7159 2.7686
-units.BWT-BWT            3.01411    0.4353 6.9248
-units.BWT-TARSUS         2.88036    0.6547 4.3996
-units.TARSUS-TARSUS     14.70274    1.7019 8.6388
-==================================================
-...
-```
+> summary(m.biv.gen)
 
-We can use the inferred variance components and the `pin()` function of `sommer`. As the correlation between X and Y is the covariances between X and Y scaled by the product of the standard deviations of X and Y, we can 
-write:
+ Iterations = 3001:12991
+ Thinning interval  = 10
+ Sample size  = 1000 
 
-```
-#using the pin: what are the numbers? (get var components from summary(m.biv.gen)) and number them
-#Variance-Covariance components:
-#                         VarComp VarCompSE Zratio
-#1. g(ANIMAL).BWT-BWT        2.76955    0.5346 5.1808
-#2. g(ANIMAL).BWT-TARSUS     1.49218    0.7564 1.9729
-#3. g(ANIMAL).TARSUS-TARSUS  7.13805    1.8675 3.8223
-#4. BYEAR.BWT-BWT            1.24039    0.3684 3.3666
-#5. BYEAR.BWT-TARSUS         0.08291    0.3663 0.2264
-#6. BYEAR.TARSUS-TARSUS      1.98210    0.7159 2.7686
-#7. units.BWT-BWT            3.01411    0.4353 6.9248
-#8. units.BWT-TARSUS         2.88036    0.6547 4.3996
-#9. units.TARSUS-TARSUS     14.70274    1.7019 8.6388
-#==================================================
-```
+ DIC: 7590.671 
 
-The `pin()` function produces the ratios and correlations on the different random-effect levels and gives the following 
-```
-> #heritabilities
-> pin(m.biv.gen,h2.BWT~V1/(V1+V4+V6))
-        Estimate         SE
-h2.BWT 0.6002909 0.07272526
-> pin(m.biv.gen,h2.TARS~V3/(V3+V6+V9))
-         Estimate        SE
-h2.TARS 0.2996406 0.0737652
-> # genetic correlation
-> pin(m.biv.gen,r.A~V2/sqrt(V1*V3))
-    Estimate        SE
-r.A 0.335611 0.1392742
-> # corr on the level of birth year
-> pin(m.biv.gen,r.BY~V5/sqrt(V4*V6))
-       Estimate        SE
-r.BY 0.05286878 0.2308698
-> # corr on the level of residuals
-> pin(m.biv.gen,r.res~V8/sqrt(V7*V9))
-       Estimate       SE
-r.res 0.4326788 0.076037
-> # corr on the level of phenotypes
-> pin(m.biv.gen,r.pheno~(V2+V5+V8)/sqrt((V1+V4+V7)*(V3+V6+V9)))
-         Estimate        SE
-r.pheno 0.3444299 0.0385446
-```
-Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`. Overall, there is a clear positive phenotypic correlation between these traits.
+ G-structure:  ~us(trait):ANIMAL
 
-Again, the `pin()` function can be used for other functions of the variance components as well. For example, to sum all inferred variance components to obtain the phenotypic variance and its standard error or to infer the phenotypic covariance between `TARS` and `BWT`
+                               post.mean l-95% CI u-95% CI eff.samp
+traitBWT:traitBWT.ANIMAL           2.843   1.8959    3.875   150.24
+traitTARSUS:traitBWT.ANIMAL        2.243   0.3671    4.267    92.64
+traitBWT:traitTARSUS.ANIMAL        2.243   0.3671    4.267    92.64
+traitTARSUS:traitTARSUS.ANIMAL    11.509   6.7219   17.625    85.09
+
+               ~us(trait):BYEAR
+
+                              post.mean l-95% CI u-95% CI eff.samp
+traitBWT:traitBWT.BYEAR          1.3605   0.5928    2.163     1000
+traitTARSUS:traitBWT.BYEAR       0.1569  -0.7890    1.246     1000
+traitBWT:traitTARSUS.BYEAR       0.1569  -0.7890    1.246     1000
+traitTARSUS:traitTARSUS.BYEAR    3.3401   1.3153    5.871     1000
+
+ R-structure:  ~us(trait):units
+
+                              post.mean l-95% CI u-95% CI eff.samp
+traitBWT:traitBWT.units           3.017    2.092    3.742    180.5
+traitTARSUS:traitBWT.units        3.329    1.687    4.945    114.1
+traitBWT:traitTARSUS.units        3.329    1.687    4.945    114.1
+traitTARSUS:traitTARSUS.units    15.445   10.160   19.695    107.0
+
+ Location effects: cbind(BWT, TARSUS) ~ trait 
+
+            post.mean l-95% CI u-95% CI eff.samp  pMCMC    
+(Intercept)     7.697    7.299    8.239   1000.0 <0.001 ***
+traitTARSUS    12.871   12.025   13.893    823.9 <0.001 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 ```
-#phenotypic variances
-pin(m.biv.gen, V.pheno.BWT~V1+V4+V7)
-pin(m.biv.gen, V.pheno.TARSUS~V3+V6+V9)
-#phenotypic covariance
-pin(m.biv.gen, C.pheno.BWT.TARS~(V2+V5+V8))
+
+We can use the `MCMCglmm` function `posterior.cor()` to convert the posterior (co)variance components to posteriors of the correlation. To this end, we need to identify the columns holding the posteriors (varX covXY, covYX, varY). The following output illustrates the principle 
 
 ```
+> #genetic correlations
+> colnames(m.biv.gen$VCV) #to see where the genetic covariance matrix elements are -> 1:4
+ [1] "traitBWT:traitBWT.ANIMAL"       "traitTARSUS:traitBWT.ANIMAL"    "traitBWT:traitTARSUS.ANIMAL"    "traitTARSUS:traitTARSUS.ANIMAL" "traitBWT:traitBWT.BYEAR"       
+ [6] "traitTARSUS:traitBWT.BYEAR"     "traitBWT:traitTARSUS.BYEAR"     "traitTARSUS:traitTARSUS.BYEAR"  "traitBWT:traitBWT.units"        "traitTARSUS:traitBWT.units"    
+[11] "traitBWT:traitTARSUS.units"     "traitTARSUS:traitTARSUS.units" 
+> #mode and 95% CRI
+> posterior.mode(posterior.cor(m.biv.gen$VCV[,1:4]))[2]
+     var2 
+0.3838272 
+> HPDinterval(posterior.cor(m.biv.gen$VCV[,1:4]))[2,]
+    lower     upper 
+0.1069089 0.6207100 
+> #birth year correlations -> 5:8
+> #mode and 95% CRI
+> posterior.mode(posterior.cor(m.biv.gen$VCV[,5:8]))[2]
+       var2 
+0.007959659 
+> HPDinterval(posterior.cor(m.biv.gen$VCV[,5:8]))[2,]
+     lower      upper 
+-0.3228114  0.5180920 
+> #residual correlations -> 9:12
+> #mode and 95% CRI
+> posterior.mode(posterior.cor(m.biv.gen$VCV[,9:12]))[2]
+     var2 
+0.5121564 
+> HPDinterval(posterior.cor(m.biv.gen$VCV[,9:12]))[2,]
+    lower     upper 
+0.3158298 0.6487439 
+```
+Gryphons thus have a positive genetic correlation between `TARS` and `BWT`, but gryphons born in a certain year producing - say - a large value in `TARS` do not also have a large value for `BWT`. 
+
+
+Overall, there is a clear positive phenotypic correlation between these traits. Again, getting the phenotypic covariance matrix requires adding the posteriors for the variance components. The following output illustrates the principle
+```
+> #phenotypic correlation
+> d=seq(from=1,to=9,by=4)
+> VCV.Vp<-as.mcmc(cbind(rowSums(m.biv.gen$VCV[,d]),rowSums(m.biv.gen$VCV[,1+d]),rowSums(m.biv.gen$VCV[,2+d]),rowSums(m.biv.gen$VCV[,3+d])))
+> posterior.mode(posterior.cor(VCV.Vp))[2]
+     var2 
+0.4010123 
+> HPDinterval(posterior.cor(VCV.Vp))[2,]
+    lower     upper 
+0.2933724 0.4646955 
+```
+
+
 
 ## organisational level 3
 ### Replicated measures taken on the level of the subject, typically individual
