@@ -78,31 +78,85 @@ summary(m2)
 
 Note that fitting multiple random effects when one of these is a large relationship matrix will increase the running time of the model from several minutes to hours. For example, the second model tool 45 minutes to run. As written by the author of the package "In the above examples, we have only used a single group-level effect (i.e., a varying intercept) for the phylogenetic grouping factors. In brms, it is also possible to estimate multiple group-level effects (e.g., a varying intercept and a varying slope) for these grouping factors. However, it requires repeatedly computing Kronecker products and Cholesky factors of covariance matrices while fitting the model. This will be very slow especially when the grouping factors have many levels and matrices are thus large. I hope to increase efficiency for such models in the future."
 
-`summary(m1)`provides the output:
+`summary(m2)` provides the output:
 
 ```
- Family: gaussian(identity) 
-Formula: BWT ~ (1 | BYEAR) 
-   Data: gryphondata (Number of observations: 854) 
+Family: gaussian(identity) 
+Formula: BWT ~ (1 | BYEAR) + (1 | ANIMAL) 
+Data: gryphondata (Number of observations: 854) 
 Samples: 4 chains, each with iter = 2000; warmup = 1000; thin = 1; 
-         total post-warmup samples = 4000
-    ICs: LOO = NA; WAIC = NA; R2 = NA
- 
+total post-warmup samples = 4000
+ICs: LOO = NA; WAIC = NA; R2 = NA
+
 Group-Level Effects: 
+  ~ANIMAL (Number of levels: 854) 
+Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(Intercept)     1.69      0.15     1.40     1.99        258 1.02
+
 ~BYEAR (Number of levels: 34) 
-              Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
-sd(Intercept)     1.19      0.18     0.88     1.59       1174 1.00
+Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(Intercept)     1.16      0.18     0.85     1.55       1710 1.00
 
 Population-Level Effects: 
-          Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
-Intercept     7.41      0.22     6.97     7.85       1249 1.00
+  Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+Intercept     7.67      0.25     7.20     8.17       1393 1.00
 
 Family Specific Parameters: 
-      Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
-sigma     2.42      0.06     2.30     2.54       4000 1.00
+  Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sigma     1.72      0.12     1.49     1.95        265 1.02
 
 Samples were drawn using sampling(NUTS). For each parameter, Eff.Sample 
 is a crude measure of effective sample size, and Rhat is the potential 
 scale reduction factor on split chains (at convergence, Rhat = 1).
 ```
-Which shows standard deviations instead of variances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" or sigma refer to residuals, and "Population-level Effects" to fixed  effects.
+Which shows standard deviations instead of variances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed  effects.
+
+### multivariate mixed model
+We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`ANIMAL`) and birth year (`BYEAR`) levels. This should in theory be done as follows:
+```
+m.gen.biv <- brm(cbind(BWT,TARSUS) ~ (1|2|BYEAR)+ (1|3|ANIMAL), data = gryphondata, 
+                 family = "gaussian", cov_ranef = list(ANIMAL = A))
+```
+Where the indexes 2 and 3 in `(1|2|BYEAR)` and `(1|3|ANIMAL)` allow estimating the correlations between `TARSUS `and `BYEAR` on both levels. If not added, only the correlation on the residual level will be estimated. Any other numbers can be used but they have to differ between the two random effects. At the moment, running this model would take an unreasonable amount of time because of the large relationship matrix, the additional random effect and the estimation of the correlation on the two levels. As written above, future developments of `brms `will hopefully allow running such models.
+
+## organisational level 3
+### Replicated measures taken on the level of the subject, typically individual
+
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. `brms` can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).
+```
+m.biv <- brm(cbind(z1,z2) ~ 1 + (1|2|ID), data = df.z, family = "gaussian")
+summary(m.biv)
+```
+Where the index 2 in `(1|2|ID)` allow estimating the correlation between `z1`and `z2` on the individual level. If not added, only the correlation on the residual level will be estimated.`summary` produces the output
+
+``
+ Family: gaussian(identity) 
+Formula: cbind(z1, z2) ~ 1 + (1 | 2 | ID) 
+   Data: df.z (Number of observations: 400) 
+Samples: 4 chains, each with iter = 2000; warmup = 1000; thin = 1; 
+         total post-warmup samples = 4000
+    ICs: LOO = NA; WAIC = NA; R2 = NA
+ 
+Group-Level Effects: 
+~ID (Number of levels: 200) 
+                               Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(z1_Intercept)                   1.57      0.21     1.13     1.96        676 1.00
+sd(z2_Intercept)                   1.73      0.18     1.36     2.09        946 1.01
+cor(z1_Intercept,z2_Intercept)     0.51      0.16     0.20     0.82        408 1.01
+
+Population-Level Effects: 
+             Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+z1_Intercept     0.05      0.17    -0.28     0.39       2103 1.00
+z2_Intercept     0.07      0.17    -0.25     0.39       2190 1.00
+
+Family Specific Parameters: 
+              Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sigma(z1)         2.41      0.13     2.18     2.67        828 1.01
+sigma(z2)         2.25      0.11     2.03     2.49       1358 1.00
+rescor(z1,z2)    -0.09      0.07    -0.23     0.06       1078 1.00
+
+Samples were drawn using sampling(NUTS). For each parameter, Eff.Sample 
+is a crude measure of effective sample size, and Rhat is the potential 
+scale reduction factor on split chains (at convergence, Rhat = 1).
+``
+Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed  effects.
