@@ -122,7 +122,7 @@ Where the indexes 2 and 3 in `(1|2|BYEAR)` and `(1|3|ANIMAL)` allow estimating t
 ## organisational level 3
 ### Replicated measures taken on the level of the subject, typically individual
 
-For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. `brms` can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. `brms` can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started)).
 ```
 m.biv <- brm(cbind(z1,z2) ~ 1 + (1|2|ID), data = df.z, family = "gaussian")
 summary(m.biv)
@@ -130,13 +130,6 @@ summary(m.biv)
 Where the index 2 in `(1|2|ID)` allow estimating the correlation between `z1`and `z2` on the individual level. If not added, only the correlation on the residual level will be estimated.`summary` produces the output
 
 ```
- Family: gaussian(identity) 
-Formula: cbind(z1, z2) ~ 1 + (1 | 2 | ID) 
-   Data: df.z (Number of observations: 400) 
-Samples: 4 chains, each with iter = 2000; warmup = 1000; thin = 1; 
-         total post-warmup samples = 4000
-    ICs: LOO = NA; WAIC = NA; R2 = NA
- 
 Group-Level Effects: 
 ~ID (Number of levels: 200) 
                                Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
@@ -155,9 +148,89 @@ sigma(z1)         2.41      0.13     2.18     2.67        828 1.01
 sigma(z2)         2.25      0.11     2.03     2.49       1358 1.00
 rescor(z1,z2)    -0.09      0.07    -0.23     0.06       1078 1.00
 
-Samples were drawn using sampling(NUTS). For each parameter, Eff.Sample 
-is a crude measure of effective sample size, and Rhat is the potential 
-scale reduction factor on split chains (at convergence, Rhat = 1).
 ```
 
 Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed  effects.
+
+## organisational level 4
+### Phylogenetic analyses
+
+We consider an example based on data from supplement of [Adams (2008)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.2007.00314.x/full).
+In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. sommer does not include functions to converts and fit a phylogeney, but the package is flexible in allowing user-defined relationship matrices to be included in models. We thus need to construct the relationship matrix for the phylogeny considered.
+
+[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
+
+`brms` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeney. 
+
+```
+library(MCMCglmm)
+##Prepare the relationship matrix
+inv.phylo <- MCMCglmm::inverseA(phylo.nexus.adams, nodes = "TIPS", scale = TRUE)
+A <- solve(inv.phylo$Ainv)
+rownames(A) <- rownames(inv.phylo$Ainv)
+```
+`brms` can fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
+This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. 
+
+```
+m7 <- brm(Z ~ (1|tips), data = Adams.data, 
+                    family = "gaussian", cov_ranef = list(tips = A))
+
+summary(m7)
+```
+which produces
+
+```
+Group-Level Effects: 
+~tips (Number of levels: 40) 
+              Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(Intercept)     0.57      0.27     0.08     1.15        574 1.01
+
+Population-Level Effects: 
+          Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+Intercept     0.43      0.26    -0.06     0.97       1614 1.00
+
+Family Specific Parameters: 
+      Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sigma     0.67      0.12     0.46     0.92        742 1.00
+
+```
+Which shows standard deviations instead of variances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed effects. In this model, the variance across species (`tips`) is 0.57^2=0.324 and the residual variance (i.e. within-species variance) is 0.67^2=0.448 with a trait mean Z score (`Intercept`) of 0.43 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
+
+`brms `can also be used for other types of phylogenetic models including meta-analytic models (see [the brms vignette](https://cran.r-project.org/web/packages/brms/vignettes/brms_phylogenetics.html#a-phylogenetic-meta-analysis)).
+
+## multivariate mixed model with phylogeny
+
+To extend the above univariate model, a random second variable was created and called `Z2`. Thus, this example is merely to illustrate the script:
+ 
+A bivariate phylogenetic model in `brms` is specified as follows
+
+``` 
+m7.biv <- brm(cbind(Z,Z2) ~ (1|2|tips), data = Adams.data, 
+                 family = "gaussian", cov_ranef = list(tips = A))
+summary(m7.biv)
+```
+Where the index 2 in `(1|2|tips)` allow estimating the correlation between `Z`and `Z2` on the species level. If not added, only the correlation on the residual level will be estimated. The last line produces the summary containing the inferred variance components:
+
+```
+ Group-Level Effects: 
+~tips (Number of levels: 40) 
+                              Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(Z_Intercept)                   0.59      0.28     0.07     1.17        692 1.01
+sd(Z2_Intercept)                  0.87      0.66     0.04     2.38        988 1.00
+cor(Z_Intercept,Z2_Intercept)    -0.10      0.54    -0.95     0.93       1834 1.00
+
+Population-Level Effects: 
+             Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+Z_Intercept      0.42      0.27    -0.11     0.99       1784 1.00
+Z2_Intercept    -0.10      0.51    -1.13     0.90       2563 1.00
+
+Family Specific Parameters: 
+             Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sigma(Z)         0.68      0.12     0.47     0.94        998 1.01
+sigma(Z2)        1.97      0.28     1.48     2.57       4000 1.00
+rescor(Z,Z2)    -0.08      0.20    -0.44     0.33       2000 1.00
+```
+Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals.Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+
+
