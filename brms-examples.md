@@ -158,6 +158,6 @@ rescor(z1,z2)    -0.09      0.07    -0.23     0.06       1078 1.00
 Samples were drawn using sampling(NUTS). For each parameter, Eff.Sample 
 is a crude measure of effective sample size, and Rhat is the potential 
 scale reduction factor on split chains (at convergence, Rhat = 1).
+```
 
 Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed  effects.
-```
