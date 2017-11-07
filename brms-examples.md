@@ -55,8 +55,7 @@ rownames(A) <- rownames(inv.A$Ainv)
 ```
 The object `A` is a matrix denoting the relatedness between all individuals in the pedigree. Unlike several other implementations, `brms` does **not** use the inverse of relatedness matrices.
 
-We can run two univariate animal models using the function `brm()`. This is the convenience function in `brms` for  running multivariate mixed models using a function-style scripting. The function `brm()` is used for lower-level specification of the multivariate mixed model equations.  
-The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is a random effect linked to the `A` matrix modeling the additive genetic effect calculated by the phenotypic resemblance across relatives (as derived from the pedigree). Note the use of `ANIMAL` as a random effect signalling that the levels occurring in the random effect `ANIMAL` are found in the `A` matrix of genetic relationships between individuals.
+We can run two univariate animal models using the function `brm()`. The first model (`m1`) only includes the birth year of the gryphons as a random effect. The second model also includes the "animal" effect which is a random effect linked to the `A` matrix modeling the additive genetic effect calculated by the phenotypic resemblance across relatives (as derived from the pedigree). Note the use of `ANIMAL` as a random effect signalling that the levels occurring in the random effect `ANIMAL` are found in the `A` matrix of genetic relationships between individuals.
 
 ```
 #set to factors
@@ -76,7 +75,7 @@ m2 <- brm(BWT ~ (1|BYEAR)+ (1|ANIMAL), data = gryphondata,
 summary(m2)
 ```
 
-Note that fitting multiple random effects when one of these is a large relationship matrix will increase the running time of the model from several minutes to hours. For example, the second model tool 45 minutes to run. As written by the author of the package "In the above examples, we have only used a single group-level effect (i.e., a varying intercept) for the phylogenetic grouping factors. In brms, it is also possible to estimate multiple group-level effects (e.g., a varying intercept and a varying slope) for these grouping factors. However, it requires repeatedly computing Kronecker products and Cholesky factors of covariance matrices while fitting the model. This will be very slow especially when the grouping factors have many levels and matrices are thus large. I hope to increase efficiency for such models in the future."
+Note that fitting multiple random effects when one of these is a large relationship matrix will increase the running time of the model from several minutes to hours. For example, the second model took 45 minutes to run. As written by the author of the package "In the above examples, we have only used a single group-level effect (i.e., a varying intercept) for the phylogenetic grouping factors. In brms, it is also possible to estimate multiple group-level effects (e.g., a varying intercept and a varying slope) for these grouping factors. However, it requires repeatedly computing Kronecker products and Cholesky factors of covariance matrices while fitting the model. This will be very slow especially when the grouping factors have many levels and matrices are thus large. I hope to increase efficiency for such models in the future."
 
 `summary(m2)` provides the output:
 
@@ -169,8 +168,8 @@ inv.phylo <- MCMCglmm::inverseA(phylo.nexus.adams, nodes = "TIPS", scale = TRUE)
 A <- solve(inv.phylo$Ainv)
 rownames(A) <- rownames(inv.phylo$Ainv)
 ```
-`brms` can fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
-This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. 
+We here show the script for how to fit in `brms` the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
+This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. `brms `can also be used for other types of phylogenetic models including meta-analytic models (see [the brms vignette](https://cran.r-project.org/web/packages/brms/vignettes/brms_phylogenetics.html#a-phylogenetic-meta-analysis)).
 
 ```
 m7 <- brm(Z ~ (1|tips), data = Adams.data, 
@@ -197,7 +196,7 @@ sigma     0.67      0.12     0.46     0.92        742 1.00
 ```
 Which shows standard deviations instead of variances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed effects. In this model, the variance across species (`tips`) is 0.57^2=0.324 and the residual variance (i.e. within-species variance) is 0.67^2=0.448 with a trait mean Z score (`Intercept`) of 0.43 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
 
-`brms `can also be used for other types of phylogenetic models including meta-analytic models (see [the brms vignette](https://cran.r-project.org/web/packages/brms/vignettes/brms_phylogenetics.html#a-phylogenetic-meta-analysis)).
+
 
 ## multivariate mixed model with phylogeny
 
@@ -231,6 +230,6 @@ sigma(Z)         0.68      0.12     0.47     0.94        998 1.01
 sigma(Z2)        1.97      0.28     1.48     2.57       4000 1.00
 rescor(Z,Z2)    -0.08      0.20    -0.44     0.33       2000 1.00
 ```
-Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals.Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
 
 
