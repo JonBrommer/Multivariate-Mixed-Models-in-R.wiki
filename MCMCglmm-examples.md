@@ -1,7 +1,7 @@
 # MCMCglmm
 
 R package `MCMCglmm`:  
-_Author_: Jarrod D Hadfield
+_Author_: Jarrod D Hadfield  
 _Publication_: [Journal of Statistical Software 2010, 33(2):1-22](https://www.jstatsoft.org/article/view/v033i02)  
 
 # Example scripts for analyses on different organisational levels
@@ -444,8 +444,7 @@ To extend the above univariate model, a random second variable was created and c
 A bivariate phylogenetic model in `MCMCglmm` is specified as follows
 
 ```
-########## multivariate
-# model needs priors
+# model priors
 phen.var<-apply(Adams.data[,c("Z","Z2")],2,function(m) var(m,na.rm=T))
 #phenotypic variance divided 80% residual and 20% between-subject as prior, uninformative
 prior.biv.phylo<-list(R=list(V=diag(2)*phen.var*0.8, nu=2), G=list(G1=list(V=diag(2)*0.2*phen.var, nu=2)))
@@ -467,3 +466,29 @@ posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]
 HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]))[2,]
 
 ```
+which produces
+```
+> ###correlations on different levels
+> # phylogeny
+> posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]))[2]
+      var2 
+-0.4571395 
+> HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]))[2,]
+     lower      upper 
+-0.8743995  0.7714140 
+> # residual
+> posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(5:8)]))[2]
+      var2 
+-0.1571317 
+> HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(5:8)]))[2,]
+     lower      upper 
+-0.4834341  0.2858966 
+> #phenotypic
+> posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]))[2]
+      var2 
+-0.2200873 
+> HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]))[2,]
+     lower      upper 
+-0.4154157  0.2639837 
+```
+Thus, there is no clear evidence for correlations on any level which is not surprising as the second trait `Z2` considered here was simulated. 
