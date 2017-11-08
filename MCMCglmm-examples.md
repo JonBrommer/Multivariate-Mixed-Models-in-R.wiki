@@ -247,93 +247,120 @@ Overall, there is a clear positive phenotypic correlation between these traits. 
 ## organisational level 3
 ### Replicated measures taken on the level of the subject, typically individual
 
-For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).  
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started). 
+For this particular dataset, we need to first specify priors. 
 ```
-m.biv<-MCMCglmm(cbind(z1,z2)~1,random=~us(trait):ID, rcov=~us(trait):units, family=c("gaussian","gaussian"),data=df.z)
+# model needs priors
+phen.var<-apply(df.z[,c("z1","z2")],2,function(m) var(m,na.rm=T))
+#phenotypic variance divided 80% residual and 20% between-subject as prior, uninformative
+prior.biv<-list(R=list(V=diag(2)*phen.var*0.8, nu=2), G=list(G1=list(V=diag(2)*0.2*phen.var, nu=2)))
+```
+The above specifies uninformative priors where most weight is divided such that 20% of the variance in each trait is placed on the between-subject level and the remaining on the residual variance. As always in Bayesian analysis, one needs to verify that prior specifications do not determine the result by evaluating the sensitivity of inferences to different priors.  
+To run the bivariate mixed model and investigate briefly its output, we specify   
+```
+m.biv<-MCMCglmm(cbind(z1,z2)~trait-1,random=~us(trait):ID, rcov=~us(trait):units, family=c("gaussian","gaussian"),data=df.z, prior=prior.biv)
 summary(m.biv)
+plot(m.biv$VCV)
 ``` 
-where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits (response variables), thus 2 x 2 in this case. `summary` produces the output  
-```
-==================================================
-    Multivariate Linear Mixed Model fit by REML    
-******************  sommer 3.1  ****************** 
-==================================================
-         logLik     AIC      BIC Method Converge
-Value -367.6085 739.217 748.5862    MNR     TRUE
-==================================================
-Variance-Covariance components:
-            VarComp VarCompSE Zratio
-ID.z1-z1     2.5607    0.6088  4.206
-ID.z1-z2     1.3744    0.4374  3.142
-ID.z2-z2     3.0701    0.6070  5.058
-units.z1-z1  5.6422    0.5642 10.000
-units.z1-z2 -0.4478    0.3742 -1.197
-units.z2-z2  4.9277    0.4928 10.000
-==================================================
-...
-```
-where covariance on the level of the subject `ID` is the second term (`ID.z1-z2`) and the between-subject variances  in `z1` and `z2` are `ID.z1-z1` and `ID.z2-z2` respectively. The term `units` stands for the residual, again these are given in the order variance in `z1`, covariance `z1-z2` and variance in `z2`. (If you feel the notation is confusing, remember that cov of a variable with itself is its variance).
-
-We can use the `pin()` function to calculate functions of the variance components. This function also provides the standard error using the delta method. This function is generic; it allows the analyst to specify the function of the variance components of interest, where the variance components are indexed by "V" followed by their number. It is handy to copy-paste and number the output of variance components  
+This model uses default setting for the number of iterations, thinning and burn-in. These default settings are unliekly to be sufficient for publication-quality analyses, see please consult the extensive documentation in `MCMCglmmm` for further details. Model specified has `us(trait)` which tells that we fit an unstructured covariance matrix of the same dimension as the number of traits (response variables), thus 2 x 2 in this case. `summary` produces the output  
 
 ```
-summary(m2)
-#Variance-Covariance components:
-#            VarComp VarCompSE Zratio
-#1. ID.z1-z1     2.5607    0.6088  4.206
-#2. ID.z1-z2     1.3744    0.4374  3.142
-#3. ID.z2-z2     3.0701    0.6070  5.058
-#4. units.z1-z1  5.6422    0.5642 10.000
-#5. units.z1-z2 -0.4478    0.3742 -1.197
-#6. units.z2-z2  4.9277    0.4928 10.000
-```
-We can use the `pin()` function to infer the proportion of phenotypic variance explained by the random effect `ID`. This is the repeatability
+ Iterations = 3001:12991
+ Thinning interval  = 10
+ Sample size  = 1000 
 
+ DIC: 3804.39 
+
+ G-structure:  ~us(trait):ID
+
+                   post.mean l-95% CI u-95% CI eff.samp
+traitz1:traitz1.ID     2.450   1.3339    3.559    514.2
+traitz2:traitz1.ID     1.348   0.5831    2.276    632.1
+traitz1:traitz2.ID     1.348   0.5831    2.276    632.1
+traitz2:traitz2.ID     3.005   1.7985    4.149    706.3
+
+ R-structure:  ~us(trait):units
+
+                      post.mean l-95% CI u-95% CI eff.samp
+traitz1:traitz1.units    5.8252    4.699   6.9218    609.2
+traitz2:traitz1.units   -0.4581   -1.208   0.3798    861.6
+traitz1:traitz2.units   -0.4581   -1.208   0.3798    861.6
+traitz2:traitz2.units    5.0721    4.095   6.1313    712.7
+
+ Location effects: cbind(z1, z2) ~ trait - 1 
+
+        post.mean l-95% CI u-95% CI eff.samp pMCMC
+traitz1   0.05991 -0.23389  0.39221     1000 0.704
+traitz2   0.08230 -0.21253  0.43893     1000 0.630
 ```
-#proportion explained by between-individual variance
-pin(m.biv,prop.ID~V1/(V1+V4))
-pin(m.biv,prop.ID~V3/(V3+V6))
+The posterior mean and 95% credible intervals are provided for the inferred variances and covariances given in the order  
+* varX
+* covXY
+* covYX
+* varY
+For the fixed effect, also a probability that the posteriors encompass zero (pMCMC) is provided as a statistical test.  
+Figures produced show the trace as well as density curves of the inferred (co)variances
+
+![Plot of the posteriors for between-subject (co)variances](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/PosteriorsO3_ID.png)
+![Plot of the posteriors for residual (co)variances](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/PosteriorsO3_Res.png)
+
+From the above, we infer that between-subject covariance is positive (95% CRI does not include zero), whereas the residual covariance is approximately zero. We can use the `MCMCglmm` functions `posterior.mode()` and `posterior.cor()` to calculate the expected point value of the correlations and their 95% CRI
 ```
-or the correlation (scaled covariance) on the different levels
+#correlation between-indivudual level
+posterior.mode(posterior.cor(m.biv$VCV[,1:4]))[2]
+HPDinterval(posterior.cor(m.biv$VCV[,1:4]))[2,]
+# residual level correlation
+posterior.mode(posterior.cor(m.biv$VCV[,5:8]))[2]
+HPDinterval(posterior.cor(m.biv$VCV[,5:8]))[2,]
 ```
-#correlation on the between-individual level
-pin(m.biv,r.ID~V2/sqrt(V1*V3))
-#correlation on the residual level
-pin(m.biv,r.res~V5/sqrt(V4*V6))
-#correlation on the phenotypic level
-pin(m.biv,r.pheno~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
+which produces
+```
+> posterior.mode(posterior.cor(m.biv$VCV[,1:4]))[2]
+     var2 
+0.4690598 
+> HPDinterval(posterior.cor(m.biv$VCV[,1:4]))[2,]
+    lower     upper 
+0.2350995 0.8211653 
+> posterior.mode(posterior.cor(m.biv$VCV[,5:8]))[2]
+       var2 
+-0.08466602 
+> HPDinterval(posterior.cor(m.biv$VCV[,5:8]))[2,]
+      lower       upper 
+-0.21815021  0.06397825 
+```
+We can further use the posteriors to infer the phenotypic (co)variances by summing up the (co)variances on the hierarchically lower levels
+```
+# phenotypic level (co)variances
+posterior.mode((m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))
+HPDinterval((m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))
+# correlation
+posterior.mode(posterior.cor(m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))[2]
+HPDinterval(posterior.cor(m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))[2,]
 ``` 
 which produces
-``` 
-      Estimate        SE
-r.ID 0.4902075 0.1521335
-         Estimate         SE
-r.res -0.08492777 0.07020048
-        Estimate         SE
-r.pheno 0.114404 0.05248722
-``` 
+```
+> # phenotypiclevel (co)variances
+> posterior.mode((m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))
+traitz1:traitz1.ID traitz2:traitz1.ID traitz1:traitz2.ID traitz2:traitz2.ID 
+         8.0621330          0.7651253          0.7651253          8.0795150 
+> HPDinterval((m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))
+                        lower    upper
+traitz1:traitz1.ID 7.05965242 9.364844
+traitz2:traitz1.ID 0.02566574 1.761108
+traitz1:traitz2.ID 0.02566574 1.761108
+traitz2:traitz2.ID 6.88554994 9.204527
+attr(,"Probability")
+[1] 0.95
+> # correlation
+> posterior.mode(posterior.cor(m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))[2]
+     var2 
+0.0930777 
+> HPDinterval(posterior.cor(m.biv$VCV[,1:4]+m.biv$VCV[,5:8]))[2,]
+      lower       upper 
+0.003114829 0.208681216 
+```
 The multivariate mixed model has thus captured the positive and reasonably large between-subject correlation, the low residual correlation and the low resulting phenotypic correlation which was simulated.  
-The `pin()` function works on all kinds of functions of variance components. We may be interested in the phenotpyic (co)variances, which are calculated as the sum of the inferred components and are thus - importantly - conditional upon the fixed effects. In other words, if fixed effects explain much of the variance in the raw data, phenotypic variance conditional upon fixed effects will be smaller. Also comparison of REML-inferred variance components across models must be interpreted carefully. In any case, the `pin()` function allows summing to obtain
-```
-#phenotypic variances
-pin(m.biv,V.pheno.z1~V1+V4)
-pin(m.biv,V.pheno.z2~V3+V6)
-```
-produces the total (conditional on fixed effect) variances inferred by the model and its s.e.
-
-```
-           Estimate       SE
-V.pheno.z1 8.202887 0.608833
-           Estimate        SE
-V.pheno.z2 7.997842 0.6070378
-``` 
-
-and
-```
-#phenotypic covariances
-pin(m.biv,C.pheno.z1.z2~V2+V5)
-```
-produces the total (conditional on fixed effect) covariance inferred by the model and its s.e.
+The `pin()` function works on all kinds of functions of variance components. We may be interested in the phenotpyic (co)variances, which are calculated as the sum of the inferred components and are thus - importantly - conditional upon the fixed effects. In other words, if fixed effects explain much of the variance in the raw data, phenotypic variance conditional upon fixed effects will be smaller. Also comparison of REML-inferred variance components across models must be interpreted carefully. 
 
 
 ## organisational level 4
