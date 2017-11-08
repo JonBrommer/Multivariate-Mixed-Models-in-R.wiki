@@ -249,7 +249,7 @@ Overall, there is a clear positive phenotypic correlation between these traits. 
 
 For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started).  
 ```
-m.biv<-mmer2(cbind(z1,z2)~1,random=~us(trait):ID, rcov=~us(trait):units, data=df.z)
+m.biv<-MCMCglmm(cbind(z1,z2)~1,random=~us(trait):ID, rcov=~us(trait):units, family=c("gaussian","gaussian"),data=df.z)
 summary(m.biv)
 ``` 
 where `us(trait)` specifies an unstructured covariance matrix of the same dimension as the number of traits (response variables), thus 2 x 2 in this case. `summary` produces the output  
