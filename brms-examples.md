@@ -1,6 +1,7 @@
 R package `brms`:
 
 _Author_: Paul Bürkner
+_Publication_: [Journal of Statistical Software 2017, 80(1):1-28](https://www.jstatsoft.org/article/view/v080i01)
 
 [More information about brms](https://github.com/paul-buerkner/brms)
 
