@@ -38,7 +38,7 @@ load("MMM_wiki_data.RData")
 ## organisational level 1
 ### Genomic data analysis
 
-Genomic data analysis cannot be performed on MCMCglmm
+Genomic data analysis cannot be performed in `MCMCglmm`
 
 ## organisational level 2
 ### Quantitative genetic analysis (animal model)
@@ -67,7 +67,7 @@ m2<-MCMCglmm(BWT~1,random=~ANIMAL+BYEAR, ginverse=list(ANIMAL=Ainv),data=gryphon
 summary(m2)
 ```
 
-In the above, we do not specify a prior, but let MCMCglmm automatically construct priors as well as burn-in, thinning interval and length of the iterations to run. In general, specifying these yourself (especially for publication-quality runs) is a good idea). The  [MCMCglmm course notes](https://cran.r-project.org/web/packages/MCMCglmm/vignettes/CourseNotes.pdf) present a good overview of priors and diagnostic model checks.  
+In the above, we do not specify a prior, but let `MCMCglmm` automatically construct priors as well as burn-in, thinning interval and length of the iterations to run. In general, specifying these yourself (especially for publication-quality runs) is a good idea). The  [MCMCglmm course notes](https://cran.r-project.org/web/packages/MCMCglmm/vignettes/CourseNotes.pdf) present a good overview of priors and diagnostic model checks.  
 The output of the second model looks like this:
 
 ```
@@ -101,7 +101,7 @@ units     3.013    2.272    3.816    218.4
 ---
 Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 ```
-`MCMCglmm` produces as summary the mean and credible interval for the additive genetic variance in BWT (`ANIMAL`), the variance between birth years (`BYEAR`) and the residuals (termed "units"). In addition, the fixed effects are reported with a probability of the posteriors including zero (`pMCMC`).  
+`MCMCglmm` produces as summary the mean and credible interval for the additive genetic variance in BWT (`ANIMAL`), the variance between birth years (`BYEAR`) and the residuals (termed "units"). In addition, the fixed effects are reported with a probability of the posteriors including zero (`pMCMC`). Note that as this is an MCMC analysis the output obtained will differ slightly between model runs and hence you are unlikely to get exactly the same values as here.  
 `MCMCglmm` allows to plot the posteriors of the model using `plot()` producing both the trace of and a smoothed density plot. We here the variance components (`VCV`) of the object `m2 `produced by `MCMCglmm`
 
 ```
@@ -247,7 +247,7 @@ Overall, there is a clear positive phenotypic correlation between these traits. 
 ## organisational level 3
 ### Replicated measures taken on the level of the subject, typically individual
 
-For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started). 
+For this example, we use the simulated data illustrated at the [home page](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/home) of this wiki. Here, the between-subject covariance was positive, but a low (slighty negative) residual covariance meant that at the phenotypic level there was no appreciable covariance. sommer can analyse this data in a multivariate mixed model. The data from one realisation is stored in the data.frame `df.z` in the `.RData` file (see [before getting started](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/sommer#before-getting-started). As these are MCMC analyses, the output will differ between runs and running the script means you are unlikely to get the same values are reported here   
 For this particular dataset, we need to first specify priors. 
 ```
 # model needs priors
@@ -367,8 +367,7 @@ The multivariate mixed model has thus captured the positive and reasonably large
 
 We consider an example based on data from supplement of [Adams (2008)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.2007.00314.x/full).
 In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. `MCMCglmm` fully supports phylogenetic analyses.  
-[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methodology to construct the inverse of the phylogenetic relationship matrix.
-
+[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methodology to construct the inverse of the phylogenetic relationship matrix.  
 `MCMCglmm` constructs the inverse of the relationship matrix (A matrix) directly in a manner similar to reading in the pedigree (see organisational level 2 above). 
 ```
 #construct the inverse of A matrix of the phylogeny
