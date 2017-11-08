@@ -116,6 +116,46 @@ plot(m2, pars =c("^sd_","sigma"))
 ``` 
 ![Trace and density plot of posteriors of brms model m2](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/m2_output_brms.png)
 
+The posteriors can be extracted using the function `posterior_samples()` and the variances of each component as well as the phenotypic variance which results from their sum can be calculated as follows.
+
+```
+var.animal<-posterior_samples(m2, "^sd_")[1]^2
+var.year<-posterior_samples(m2, "^sd_")[2]^2
+var.res<-(posterior_samples(m2, "sigma"))^2
+
+var.phen<-var.animal+var.year+var.res
+```
+Then, using MCMCglmm built-in functions, the mode and 95% credible intervals of the different variance components can be obtained (here for the additive genetic variance):
+```
+as.numeric(posterior.mode(as.mcmc((var.animal))))
+HPDinterval(as.mcmc((var.animal)),0.95)
+```
+The proportions of each variance component to the phenotypic variance and their 95% credible interval can also be estimated:
+```
+h2<-var.animal/var.phen
+year2<-var.year/var.phen
+res2<-var.res/var.phen
+
+as.numeric(posterior.mode(as.mcmc((h2))))
+[1] 0.3828497
+> HPDinterval(as.mcmc((h2)),0.95)
+          lower     upper
+sigma 0.2749722 0.5308006
+
+> as.numeric(posterior.mode(as.mcmc((year2))))
+[1] 0.1758584
+> HPDinterval(as.mcmc((year2)),0.95)
+          lower     upper
+sigma 0.1013787 0.2797941
+
+> as.numeric(posterior.mode(as.mcmc((res2))))
+[1] 0.4002379
+> HPDinterval(as.mcmc((res2)),0.95)
+          lower     upper
+sigma 0.2825593 0.5260927
+```
+Thus, the heritability is estimated at approximately 38%, lying with 95% probability between 0.275 and 0.530, and proportions with 95% CRI are also given for the other components.
+
 
 ### multivariate mixed model
 We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`ANIMAL`) and birth year (`BYEAR`) levels. This should in theory be done as follows:
