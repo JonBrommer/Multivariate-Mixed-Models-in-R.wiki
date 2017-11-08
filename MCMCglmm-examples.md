@@ -359,144 +359,111 @@ attr(,"Probability")
       lower       upper 
 0.003114829 0.208681216 
 ```
-The multivariate mixed model has thus captured the positive and reasonably large between-subject correlation, the low residual correlation and the low resulting phenotypic correlation which was simulated.  
-The `pin()` function works on all kinds of functions of variance components. We may be interested in the phenotpyic (co)variances, which are calculated as the sum of the inferred components and are thus - importantly - conditional upon the fixed effects. In other words, if fixed effects explain much of the variance in the raw data, phenotypic variance conditional upon fixed effects will be smaller. Also comparison of REML-inferred variance components across models must be interpreted carefully. 
+The multivariate mixed model has thus captured the positive and reasonably large between-subject correlation, the low residual correlation and the low resulting phenotypic correlation which was simulated. The phenotpyic (co)variances, which are calculated as the sum of the inferred components, are - importantly - conditional upon the fixed effects. In other words, if fixed effects explain much of the variance in the raw data, phenotypic variance conditional upon fixed effects will be smaller. Also comparison of inferred variance components across models must be interpreted carefully. 
 
 
 ## organisational level 4
 ### Phylogenetic analyses
 
 We consider an example based on data from supplement of [Adams (2008)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.2007.00314.x/full).
-In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. sommer does not include functions to converts and fit a phylogeney, but the package is flexible in allowing user-defined relationship matrices to be included in models. We thus need to construct the relationship matrix for the phylogeny considered.
+In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. `MCMCglmm` fully supports phylogenetic analyses.  
+[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methodology to construct the inverse of the phylogenetic relationship matrix.
 
-[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
-
-`sommer` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeney. First, we scale the ultrametric tree so the maximum length is 1 (Adams uses 100)  
+`MCMCglmm` constructs the inverse of the relationship matrix (A matrix) directly in a manner similar to reading in the pedigree (see organisational level 2 above). 
 ```
-phylo.nexus.adams2<-phylo.nexus.adams
-phylo.nexus.adams2$edge.length<-phylo.nexus.adams2$edge.length/100
-plot(phylo.nexus.adams2)
-axisPhylo()
+#construct the inverse of A matrix of the phylogeny
+Ainv.phylo<-inverseA(phylo.nexus.adams,nodes="TIPS")$Ainv
 ```
-above script also plots the tree.  
-We then use a function from the `ape` package to calculate the distance of the node of common ancestor of two tips to the root  
+`MCMglmm` also has the capacity for including weights in the mixed models. and can be used for meta-analytical models. We here fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html). This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined which can all be fitted in `MCMCglmm`.  
+First we specify the priors which are uninformative with weights centered on the 70% of the observed variance in the the response variable on the residual variance and 30% centered on the between-species level
 ```
-A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
+p.var=var(Adams.data$Z) 
+prior1<-list(R=list(V=(0.7*p.var),nu=1),G=list(G1=list(V=(0.3*p.var),nu=1)) )
 ```
-We now have the A matrix for this phylogeny (again, the phylogeny needs to be ultrametric).  
-
-`sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
-This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. These models can hence not be fitted in `sommer` at present.
-
 Model 7 (Lynch 1991, Pagel 1999) can be specified by
+
 ```
-m7<-mmer2(Z~1, random=~g(tips), G=list(tips=A.phylo), data=Adams.data) 
-summary(m7)
+m7.phylo<-MCMCglmm(Z~1, random=~tips, ginverse=list(tips=Ainv.phylo), data=Adams.data,prior=prior1)
+summary(m7.phylo)
 ```
 which produces
 
 ```
-==================================================
-    Multivariate Linear Mixed Model fit by REML    
-******************  sommer 3.1  ****************** 
-==================================================
-         logLik      AIC      BIC Method Converge
-Value -18.01741 38.03481 39.72369    MNR     TRUE
-==================================================
-Variance-Covariance components:
-            VarComp VarCompSE Zratio
-g(tips).Z-Z  0.3241    0.2549  1.271
-units.Z-Z    0.4014    0.1330  3.019
-==================================================
-Fixed effects:
+ Iterations = 3001:12991
+ Thinning interval  = 10
+ Sample size  = 1000 
 
-$Z
-          Estimate Std. Error  t value
-Intercept 0.445459  0.2439087 1.826335
+ DIC: 89.28683 
 
-==================================================
+ G-structure:  ~tips
+
+     post.mean l-95% CI u-95% CI eff.samp
+tips    0.3294  0.01754   0.8424    307.3
+
+ R-structure:  ~units
+
+      post.mean l-95% CI u-95% CI eff.samp
+units    0.4479   0.1778   0.7091    641.4
+
+ Location effects: Z ~ 1 
+
+            post.mean l-95% CI u-95% CI eff.samp pMCMC  
+(Intercept)   0.43666 -0.04604  0.90729     1000 0.058 .
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 ```
 
-Here, the variance across species (`g(tips.Z-Z`) is 0.324 and the residual variance (`units.Z-Z`, i.e. within-species variance) is 0.401 with a trait mean Z score (`Intercept`) of 0.44 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
+Here, the variance across species (`tips`) is about 0.33 and the residual variance (`units.Z-Z`, i.e. within-species variance) is about 0.44 with a trait mean Z score (`Intercept`) of 0.44 (cf. Hadfield & Nakagawa 2010, appendix S1, p.4).
+We can plot the trace and density of the inferred variances by `plot(m7.phylo$VCV)`, where the `VCV` part of the model object holds the posteriors of the variances column-wise 
+![posteriors of adams model](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/PosteriorsO4.png)
 
-The proportion of variance which is between-species variance over all variance can be calculated using the `pin()` function which allows the analyst to specify a function of the inferred (co)variances, indicating which ones by using "V" and the running number of the variances inferred as produced by `summary()`. In the example, we only have two variances as outlined above, and thus
-```
-pin(m7, propV.spec~V1/(V1+V2)) 
-```
-produces
-```
-            Estimate       SE
-propV.spec 0.4466659 0.245891
-```
-indicating that a sizeable part of the variance in the response variable occurs between species although the uncertainty (SE) is large. 
+We have here used the default values for number of iterations burn-in and thinning. Publication-quality analyses would carefully need to explore the posterior chains, as well as prior sensitivity. `MCMCglmmm` has instructive documentation for this purpose. 
 
-## multivariate mixed model with phylogeny
+The proportion of variance which is between-species variance over all variance can be calculated using the posteriors.
+```
+#proportion of variance across species
+posterior.mode(m7.phylo$VCV[,1]/rowSums(m7.phylo$VCV))
+```
+which produces
+```
+> posterior.mode(m7.phylo$VCV[,1]/rowSums(m7.phylo$VCV))
+     var1 
+0.4169527 
+> HPDinterval(m7.phylo$VCV[,1]/rowSums(m7.phylo$VCV))
+          lower     upper
+var1 0.05952062 0.7605342
+attr(,"Probability")
+[1] 0.95
+```
+Thus, approximately 42% of the variance between species is attributed to phylogenetic variance with its 95% credible interval ranging from 6% - 76%.
+
+### multivariate phylogenetic analysis
 
 To extend the above univariate model, a random second variable was created and called `Z2`. Thus, this example is merely to illustrate the script:
- 
-A bivariate phylogenetic model in `sommer` is specified as follows
-```
-m7.biv<-mmer2(cbind(Z,Z2)~1, random=~us(trait):g(tips), G=list(tips=A.phylo), rcov = ~ us(trait):units, data=Adams.data) summary(m7.biv)
-```
-where the last line produces the summary containing the inferred variance components 
-```
-...
-==================================================
-Variance-Covariance components:
-               VarComp VarCompSE  Zratio
-g(tips).Z-Z    0.29017    0.2417  1.2003
-g(tips).Z-Z2   0.04198    0.2992  0.1403
-g(tips).Z2-Z2  0.08891    0.6570  0.1353
-units.Z-Z      0.41555    0.1347  3.0861
-units.Z-Z2    -0.18019    0.2618 -0.6882
-units.Z2-Z2    3.85209    0.9923  3.8821
-==================================================
-...
-```
-Here, the `g(tips).Z-Z` indicates the variance between the species; `g(tips).Z-Z2` the covariance and `g(tips).Z2-Z2` the variance in `Z2`. The term `units` is used for the residual (within-species) (co)variances following the same logic.
 
-It is handy to number the above components by adding the number in the script
-```
-#Variance-Covariance components:
-#               VarComp VarCompSE  Zratio
-#1. g(tips).Z-Z    0.29017    0.2417  1.2003
-#2. g(tips).Z-Z2   0.04198    0.2992  0.1403
-#3. g(tips).Z2-Z2  0.08891    0.6570  0.1353
-#4. units.Z-Z      0.41555    0.1347  3.0861
-#5. units.Z-Z2    -0.18019    0.2618 -0.6882
-#6. units.Z2-Z2    3.85209    0.9923  3.8821
-#==================================================
-```
-The numbering helps us to pick the right (co)variances when using the `pin` function to infer proportions and correlations and other functions. For example,  the proportion of all variance between species
-```
-pin(m7.biv, propV.spec.Z1~V1/(V1+V4))
-pin(m7.biv, propV.spec.Z2~V3/(V3+V6))
-```
-Or the correlation on different levels:
-```
-#between species
-pin(m7.biv, corr.spec.Z1.Z2~V2/sqrt(V1*V3))
-#within species 
-pin(m7.biv, corr.res.Z1.Z2~V5/sqrt(V4*V6))
-#overall (phenotypic)
-pin(m7.biv, corr.pheno.Z1.Z2~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
-```
-The latter lines produces the output:
-```
-> #between species
-> pin(m7.biv, corr.spec.Z1.Z2~V2/sqrt(V1*V3))
-                 Estimate       SE
-corr.spec.Z1.Z2 0.2613263 2.097899
-> #within species 
-> pin(m7.biv, corr.res.Z1.Z2~V5/sqrt(V4*V6))
-                 Estimate        SE
-corr.res.Z1.Z2 -0.1424199 0.2024128
-> #overall (phenotypic)
-> pin(m7.biv, corr.pheno.Z1.Z2~(V2+V5)/sqrt((V1+V4)*(V3+V6)))
-                    Estimate        SE
-corr.pheno.Z1.Z2 -0.08287722 0.1752606
-```
-Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+A bivariate phylogenetic model in `MCMCglmm` is specified as follows
 
+```
+########## multivariate
+# model needs priors
+phen.var<-apply(Adams.data[,c("Z","Z2")],2,function(m) var(m,na.rm=T))
+#phenotypic variance divided 80% residual and 20% between-subject as prior, uninformative
+prior.biv.phylo<-list(R=list(V=diag(2)*phen.var*0.8, nu=2), G=list(G1=list(V=diag(2)*0.2*phen.var, nu=2)))
+#run bivariate model
+m7.biv.phylo<-MCMCglmm(cbind(Z,Z2)~trait-1, random=~us(trait):tips, rcov=~us(trait):units,ginverse=list(tips=Ainv.phylo), family=c("gaussian","gaussian"), data=Adams.data,prior=prior.biv.phylo)
+summary(m7.biv.phylo)
+```
+From this object, we can extract the correlations on the different levels and their uncertainty using the posteriors
+```
+###correlations on different levels
+# phylogeny
+posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]))[2]
+HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]))[2,]
+# residual
+posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(5:8)]))[2]
+HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(5:8)]))[2,]
+#phenotypic
+posterior.mode(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]))[2]
+HPDinterval(posterior.cor(m7.biv.phylo$VCV[,c(1:4)]+m7.biv.phylo$VCV[,c(5:8)]))[2,]
 
-
+```
