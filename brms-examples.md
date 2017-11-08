@@ -78,7 +78,9 @@ summary(m2)
 
 Note that fitting multiple random effects when one of these is a large relationship matrix will increase the running time of the model from several minutes to hours. For example, the second model took 45 minutes to run. As written by the author of the package "In the above examples, we have only used a single group-level effect (i.e., a varying intercept) for the phylogenetic grouping factors. In brms, it is also possible to estimate multiple group-level effects (e.g., a varying intercept and a varying slope) for these grouping factors. However, it requires repeatedly computing Kronecker products and Cholesky factors of covariance matrices while fitting the model. This will be very slow especially when the grouping factors have many levels and matrices are thus large. I hope to increase efficiency for such models in the future."
 
-`summary(m2)` provides the output:
+In the above, we do not specify a prior, but let brms automatically construct priors as well as burn-in, thinning interval and length of the iterations to run. In general, specifying these yourself (especially for publication-quality runs) is a good idea). 
+
+The output of the second model looks like this:
 
 ```
 Family: gaussian(identity) 
