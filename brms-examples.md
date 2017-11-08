@@ -110,6 +110,12 @@ is a crude measure of effective sample size, and Rhat is the potential
 scale reduction factor on split chains (at convergence, Rhat = 1).
 ```
 Which shows standard deviations instead of variances and their 95% credible intervals. Here,"Group-level Effects" refers to random effects, "Family specific Parameters" refer to residuals, and "Population-level Effects" to fixed  effects.
+`brms` allows to plot the posteriors of the model using `plot()` producing both the trace of and a smoothed density plot. We here the variance components (`sd` for `ANIMAL` and `YEAR` and `sigma` for the residuals) of the object `m2 `produced by `brms`
+```
+plot(m2, pars =c("^sd_","sigma"))
+``` 
+![Trace and density plot of posteriors of brms model m2](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/blob/master/figures/m2_output_brms.png)
+
 
 ### multivariate mixed model
 We now want to implement a multivariate model for the traits `BWT`and `TARSUS` and we want to infer covariance matrices for the additive genetic (`ANIMAL`) and birth year (`BYEAR`) levels. This should in theory be done as follows:
