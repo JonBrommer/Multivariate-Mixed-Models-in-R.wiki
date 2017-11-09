@@ -303,7 +303,7 @@ A.phylo<- 1-(cophenetic(phylo.nexus.adams2)/2)
 We now have the A matrix for this phylogeny (again, the phylogeny needs to be ultrametric).  
 
 `sommer` does not have the capacity for including weights in the mixed models. Hence, `sommer` cannot at present be used for meta-analytical models. `sommer` can therefore fit the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
-This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. These models can hence not be fitted in `sommer` at present.
+This is model 7 (`m7`) in the overview in the [Appendix of Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract), where a number of other models are listed where both phylogeny and meta-analysis are combined. These models can hence not be fitted in `sommer` at present.
 
 Model 7 (Lynch 1991, Pagel 1999) can be specified by
 ```
@@ -413,7 +413,7 @@ corr.res.Z1.Z2 -0.1424199 0.2024128
                     Estimate        SE
 corr.pheno.Z1.Z2 -0.08287722 0.1752606
 ```
-Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
+Thus, in this (simulated) example, there is little evidence of different correlations on the various hierarchical levels considered. This is not surprising as the variable `Z2` was simulated to illustrate the scripting of `sommer` for multivariate phylogenetic analyses.
 
 
 
