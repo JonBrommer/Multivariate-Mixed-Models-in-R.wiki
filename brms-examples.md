@@ -206,9 +206,9 @@ Which shows standard deviations and correlations instead of variances and covari
 We consider an example based on data from supplement of [Adams (2008)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.2007.00314.x/full).
 In the .RData file these supplementary files are stored in objects `Adams.data` and `phylo.nexus.adams` where the latter object is phylogenetic tree in `ape` format. sommer does not include functions to converts and fit a phylogeney, but the package is flexible in allowing user-defined relationship matrices to be included in models. We thus need to construct the relationship matrix for the phylogeny considered.
 
-[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methdology to construct the inverse of the phylogenetic relationship matrix.
+[Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract) note that in a phylogenetic context the equivalent matrix to the A matrix in animal models is equal in dimension to the number of species at the tips of the phylogeny. The elements Aij in the A matrix are equal to the length of the path from the most recent common ancestor of species i and j to the root of the phylogeny. Generally, the length of the path from the tips to the root of the phylogeny is scaled to unity so that the matrix is the correlation matrix with all the diagonal elements being 1. Hadfield & Nakagawa focus on methodology to construct the inverse of the phylogenetic relationship matrix.
 
-`brms` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeney. 
+`brms` uses the relationship matrix (A matrix) directly, and not its inverse. We thus need to construct the A matrix for the phylogeny. 
 
 ```
 library(MCMCglmm)
@@ -218,7 +218,7 @@ A <- solve(inv.phylo$Ainv)
 rownames(A) <- rownames(inv.phylo$Ainv)
 ```
 We here show the script for how to fit in `brms` the basic phylogenetic model specified by [Lynch (1991)](http://onlinelibrary.wiley.com/doi/10.1111/j.1558-5646.1991.tb04375.x/full) and [Pagel (1999)](https://www.nature.com/nature/journal/v401/n6756/full/401877a0.html).  
-This is model 7 (`m7`) in the overview of Hadfield & Nakagawa (2010), who list a large number of other models where both phylogeny and meta-analysis are combined. `brms `can also be used for other types of phylogenetic models including meta-analytic models (see [the brms vignette](https://cran.r-project.org/web/packages/brms/vignettes/brms_phylogenetics.html#a-phylogenetic-meta-analysis)).
+This is model 7 (`m7`) in the overview given in the Appendix of [Hadfield & Nakagawa (2010)](http://onlinelibrary.wiley.com/doi/10.1111/j.1420-9101.2009.01915.x/abstract), where a number of other models are listed where both phylogeny and meta-analysis are combined. `brms `can also be used for other types of phylogenetic models including meta-analytic models (see [the brms vignette](https://cran.r-project.org/web/packages/brms/vignettes/brms_phylogenetics.html#a-phylogenetic-meta-analysis)), but we here only illustrate the scripting of `m7`.
 
 ```
 m7 <- brm(Z ~ (1|tips), data = Adams.data, 
@@ -279,6 +279,5 @@ sigma(Z)         0.68      0.12     0.47     0.94        998 1.01
 sigma(Z2)        1.97      0.28     1.48     2.57       4000 1.00
 rescor(Z,Z2)    -0.08      0.20    -0.44     0.33       2000 1.00
 ```
-Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Thus, in this (simulated) example, there is some evidence of different correlations on the various hierarchical levels considered, although there clearly is large uncertainty (SE) for the between-species correlation, likely due to the low number of species considered.
-
+Which shows standard deviations and correlations instead of variances and covariances and their 95% credible intervals. Thus, in this (simulated) example, there is little evidence of different correlations on the various hierarchical levels considered. 
 
