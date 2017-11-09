@@ -490,4 +490,4 @@ which produces
      lower      upper 
 -0.4154157  0.2639837 
 ```
-Thus, there is no clear evidence for correlations on any level which is not surprising as the second trait `Z2` considered here was simulated. 
+Thus, there is no clear evidence for correlations on any level which is not surprising as the second trait `Z2` considered here was simulated. The main interest here was to illustrate the script.
