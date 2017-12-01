@@ -6,6 +6,7 @@ Our examples concern inferences of so-called unstructured (or unconstrained) cov
 [structured covariance matrices in `breedR`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-breedR)  
 [structured covariance matrices in `sommer`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-sommer)
 
+[structured covariance matrices in `sommer`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-brms)
 
 # structured covariance matrices in breedR
 
@@ -60,8 +61,8 @@ In brms, the covariance term  between two responses on any level (except the res
 ````
 
 m.biv <- brm(cbind(z1,z2) ~ 1 + (1|ID), data = df.z, family = "gaussian")
-summary(m.biv, waic = TRUE)
 
+summary(m.biv, waic = TRUE)
 
 Group-Level Effects: 
 ~ID (Number of levels: 200) 
