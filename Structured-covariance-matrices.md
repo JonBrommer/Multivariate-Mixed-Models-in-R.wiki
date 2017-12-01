@@ -4,7 +4,9 @@ Our examples concern inferences of so-called unstructured (or unconstrained) cov
 
 ## content
 [structured covariance matrices in `breedR`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-breedR)  
+
 [structured covariance matrices in `sommer`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-sommer)
+
 [structured covariance matrices in `brms`](https://github.com/JonBrommer/Multivariate-Mixed-Models-in-R/wiki/Structured-covariance-matrices#structured-covariance-matrices-in-brms)
 
 # structured covariance matrices in breedR
