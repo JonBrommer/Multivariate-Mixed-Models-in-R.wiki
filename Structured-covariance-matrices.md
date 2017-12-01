@@ -55,6 +55,31 @@ This model can then be compared using a likelihood ratio test (LRT) with one deg
 ```
 
 # structured covariance matrices in brms
+In brms, the covariance term  between two responses on any level (except the residual level) can be set to zero by fitting a "diagonal" matrix. In this example, the individual covariance between `z1` and `z2` is not estimated because we fitted ``(1|ID)`` instead of ``(1|2|ID)``
+
+````
+
+m.biv <- brm(cbind(z1,z2) ~ 1 + (1|ID), data = df.z, family = "gaussian")
+summary(m.biv, waic = TRUE)
+
+
+Group-Level Effects: 
+~ID (Number of levels: 200) 
+                 Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sd(z1_Intercept)     1.57      0.21     1.13     1.95        952 1.00
+sd(z2_Intercept)     1.73      0.18     1.38     2.09       1216 1.00
+
+Population-Level Effects: 
+             Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+z1_Intercept     0.06      0.16    -0.26     0.38       3059 1.00
+z2_Intercept     0.07      0.17    -0.24     0.40       2836 1.00
+
+Family Specific Parameters: 
+              Estimate Est.Error l-95% CI u-95% CI Eff.Sample Rhat
+sigma(z1)         2.41      0.13     2.18     2.67       1391 1.00
+sigma(z2)         2.25      0.11     2.04     2.48       1526 1.00
+rescor(z1,z2)     0.02      0.07    -0.11     0.14       3272 1.00
+````
 
 # structured covariance matrices in MCMCglmm
 
