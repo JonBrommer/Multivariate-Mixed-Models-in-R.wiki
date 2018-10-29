@@ -60,7 +60,7 @@ gryphondata$SEX<-as.factor(gryphondata$SEX)
 #run model
 m1<-mmer2(BWT~1,random=~BYEAR, G=list(ANIMAL=A),data=gryphondata)
 summary(m1)
-summary(m1)$w #only prints the variance components
+summary(m1)$var.comp.table #only prints the variance components
 m2<-mmer2(BWT~1,random=~g(ANIMAL)+BYEAR, G=list(ANIMAL=A),data=gryphondata)
 anova(m2,m1)
 ```
@@ -353,7 +353,8 @@ To extend the above univariate model, a random second variable was created and c
  
 A bivariate phylogenetic model in `sommer` is specified as follows
 ```
-m7.biv<-mmer2(cbind(Z,Z2)~1, random=~us(trait):g(tips), G=list(tips=A.phylo), rcov = ~ us(trait):units, data=Adams.data) summary(m7.biv)
+m7.biv<-mmer2(cbind(Z,Z2)~1, random=~us(trait):g(tips), G=list(tips=A.phylo), rcov = ~ us(trait):units, data=Adams.data) 
+summary(m7.biv)
 ```
 where the last line produces the summary containing the inferred variance components 
 ```
