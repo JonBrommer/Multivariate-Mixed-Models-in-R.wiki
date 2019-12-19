@@ -1,9 +1,12 @@
 # Welcome to the Multivariate Mixed Models in R wiki!
 
 This wiki is associated with the article   
-"Multivariate mixed models: making inference and implementation in R"  
+"Multivariate mixed models: making inference and implementation in R"
+  
 EcoEvoRxiv preprint DOI [10.32942/osf.io/hs38a](https://ecoevorxiv.org/hs38a/) 
+
 by    
+
 Jon E. Brommer, Barbara Class and Giovanny E. Covarrubias-Pazaran  
 
 whose objective is to stimulate the uptake of multivariate mixed models
