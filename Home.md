@@ -19,6 +19,7 @@ Multivariate mixed models have
 1. random effects are zero-mean deviations from the overall fixed-effect mean and the response variables may or may not covary for each random effect
 1. typically random effects represent different hierarchical levels, thereby partitioning the variances and covariances that are conditional on the fixed effects into its constituent parts 
 
+Mixed models are also called multilevel models in the literature.
 
 ## Use of multivariate mixed models
 
